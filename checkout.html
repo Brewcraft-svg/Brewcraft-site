@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/bricolage-grotesque-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css?v=4">
 <script src="prices.js?v=4" defer></script>
-<script src="checkout.js?v=4" defer></script>
+<script src="checkout.js?v=5" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -41,7 +41,7 @@
   <div id="checkoutMain">
   <div class="checkout-head"><h1>Checkout</h1></div>
   <div class="checkout">
-    <form id="orderForm" action="https://formsubmit.co/hello@brewcraft.uk" method="POST" enctype="multipart/form-data" target="submitFrame" novalidate>
+    <form id="orderForm" novalidate>
       <input type="hidden" name="size" value=""><input type="hidden" name="qty" value=""><input type="hidden" name="type" value=""><input type="hidden" name="lids" value="">
       <section class="panel">
         <h2>Your details</h2>
@@ -72,12 +72,6 @@
           <select id="pallet_delivery" name="pallet_delivery" required disabled aria-describedby="pal-h" data-desc="pal-h"><option value="">Choose one</option><option>Yes</option><option>No</option><option>Not sure</option></select></div>
         <div class="field"><label for="notes">Notes <span class="opt">(optional)</span></label><span class="hint" id="notesHint">QR code links, brand colours or anything else we should know.</span><textarea id="notes" name="notes" rows="3" aria-describedby="notesHint"></textarea></div>
       </section>
-
-      <input type="hidden" name="_subject" value="Brewcraft order">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="order_ref" value="">
-      <input type="hidden" name="order_summary" value="">
       <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
     </form>
 
@@ -114,7 +108,6 @@
   <div><small id="mbLabel">Total due today</small><strong id="mbTotal"></strong></div>
   <button class="btn btn-primary" type="button" id="mobileBtn">Continue to payment</button>
 </div>
-<iframe name="submitFrame" id="submitFrame" title="Order submission" hidden tabindex="-1" aria-hidden="true"></iframe>
 <footer class="site-footer">
   <div class="container">
     <div class="footer-row">

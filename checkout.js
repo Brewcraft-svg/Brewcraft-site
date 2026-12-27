@@ -1,17 +1,18 @@
 /* Brewcraft — checkout
    1,000 cups  -> details (+ logo for new designs) -> Stripe payment link
    3,000+      -> priced, sent to us as an order request (invoice follows)
-   Notifications: text via Formspree; logo file via FormSubmit (multipart POST in a hidden iframe). */
+   Each order goes to a Google Apps Script, which emails us the details with the logo attached.
+   It is tried three times. If all fail, the details go through Formspree and the customer is asked to email their logo. */
 (function () {
   'use strict';
   var form = document.getElementById('orderForm');
   if (!form || !window.BC) { return; }
 
+  var ORDER_URL = 'https://script.google.com/macros/s/AKfycbznMLddP-HtFJDxfafm8JEEs-nOOEAm0-qU6xMqknhs0cZuqHGdaHTCEC9ufQav9XMe5Q/exec';
   var FORMSPREE = 'https://formspree.io/f/xojynaoj';
-  var MAX_BYTES = 8 * 1024 * 1024;          // FormSubmit allows 10 MB per submission
+  var MAX_BYTES = 8 * 1024 * 1024;
   var ALLOWED = ['png', 'jpg', 'jpeg', 'webp', 'svg', 'pdf', 'ai', 'eps'];
 
-  var frame = document.getElementById('submitFrame');
   var summary = document.getElementById('summary');
   var submitBtn = document.getElementById('submitBtn');
   var formError = document.getElementById('formError');
@@ -188,14 +189,35 @@
       keepalive: true
     }).then(function (r) { return r.ok; }), 8000);
   }
-  function postFormSubmit() {
-    return new Promise(function (resolve) {
-      var finished = false;
-      function end() { if (finished) { return; } finished = true; frame.removeEventListener('load', end); resolve(true); }
-      frame.addEventListener('load', end);
-      setTimeout(end, 10000);
-      form.submit();
+  function readFile(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve({ name: file.name, type: file.type, data: String(fr.result).split(',')[1] || '' }); };
+      fr.onerror = reject;
+      fr.readAsDataURL(file);
     });
+  }
+  // Resolves true only when the order email, with the logo, has actually been sent
+  var TRIES = 3;
+  function postOrder(data, file, attempt) {
+    attempt = attempt || 1;
+    return sendOnce(data, file).then(function (sent) {
+      if (sent || attempt >= TRIES) { return sent; }
+      return new Promise(function (resolve) { setTimeout(resolve, 1500 * attempt); }).then(function () {
+        return postOrder(data, file, attempt + 1);   // same reference, so it is only emailed once
+      });
+    });
+  }
+  function sendOnce(data, file) {
+    return withTimeout((file ? readFile(file) : Promise.resolve(null)).then(function (f) {
+      data.file = f;
+      return fetch(ORDER_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // keeps it a simple cross-site request
+        body: JSON.stringify(data)
+      });
+    }).then(function (res) { return res.json(); }).then(function (o) { return o.ok === true; }), 45000);
   }
   function stripeUrl(ref, email) {
     var link = BC.STRIPE[S.size + '-' + S.type + (S.lids ? '-lids' : '')];
@@ -203,68 +225,84 @@
     return link + '?client_reference_id=' + encodeURIComponent(ref) + '&prefilled_email=' + encodeURIComponent(email);
   }
 
+  var orderRef = null;                       // kept for retries, so a resend can't create a second order
+  var logoLate = false;                      // details arrived without the logo; customer has been told
+
+  function goToPayment(ref, email) {
+    var url = stripeUrl(ref, email);
+    if (!url) {
+      setBusy(false);
+      showFormError('Sorry, we couldn’t open the payment page. Please email hello@brewcraft.uk and we’ll sort it out.');
+      return;
+    }
+    submitBtn.textContent = 'Taking you to secure payment…';
+    window.location.href = url;
+  }
+
   function onSubmit() {
     formError.hidden = true;
     if (form.elements['_honey'].value) { return; }          // bot
     if (!validate()) { return; }
 
-    var ref = makeRef();
     var email = field('email').value.trim();
+    if (logoLate) { goToPayment(orderRef, email); return; }
+    var ref = orderRef = orderRef || makeRef();
+    var file = first ? logoInput.files[0] : null;
     var desc = size + ' × ' + qtyText + ' (' + (first ? 'new design' : 'reorder') + ')' + (lids ? ' + matching lids' : '');
     var totalText = BC.money(total) + (mode === 'pay' ? ' (sent to Stripe to pay — check payment arrived)' : ' (invoice to follow)');
-    var kind = mode === 'pay' ? 'Order' : 'Order request';
-
-    var payload = {
-      _subject: 'Brewcraft ' + kind + ' ' + ref + ' — ' + desc,
-      order_ref: ref,
-      type_of_request: kind,
+    var order = {
+      ref: ref,
       order: desc,
       total: totalText,
       name: field('name').value.trim(),
       business: field('business').value.trim(),
       email: email,
-      delivery_address: field('address').value.trim(),
-      pallet_delivery: pallet ? field('pallet_delivery').value : 'Not needed',
+      address: field('address').value.trim(),
+      pallet: pallet ? field('pallet_delivery').value : 'Not needed',
       notes: field('notes').value.trim(),
-      logo_file: first && logoInput.files[0] ? logoInput.files[0].name + ' (sent by email separately, same reference)' : ''
+      newDesign: first
     };
 
-    field('_subject').value = payload._subject;
-    field('order_ref').value = ref;
-    field('order_summary').value = desc + ' — ' + totalText;
+    setBusy(true, file ? 'Uploading your logo…' : 'Sending your order…');
 
-    setBusy(true, 'Sending your order…');
-
-    postFormspree(payload).then(function (ok) {
-      if (!ok && mode !== 'pay') {
+    postOrder(order, file).then(function (sent) {
+      if (sent) { finish(false); return null; }
+      // Backup: send the details without the logo
+      return postFormspree({
+        _subject: 'Brewcraft order ' + ref + ' — ' + desc + (file ? ' — LOGO MISSING' : ''),
+        order_ref: ref,
+        order: desc,
+        total: totalText,
+        name: order.name,
+        business: order.business,
+        email: email,
+        delivery_address: order.address,
+        pallet_delivery: order.pallet,
+        notes: order.notes,
+        logo_file: file ? file.name + ' — DID NOT UPLOAD. The customer has been asked to email it.' : 'Not needed (reorder)'
+      }).then(function (ok) {
+        if (ok) { finish(!!file); return; }
         setBusy(false);
-        showFormError('Sorry, we couldn’t send your order just now. Please try again, or email hello@brewcraft.uk.');
-        return null;
-      }
-      return first ? postFormSubmit() : true;
-    }).then(function (proceed) {
-      if (proceed === null) { return; }
-      if (mode === 'pay') {
-        var url = stripeUrl(ref, email);
-        if (!url) {
-          setBusy(false);
-          showFormError('Sorry, we couldn’t open the payment page. Please email hello@brewcraft.uk and we’ll sort it out.');
-          return;
-        }
-        submitBtn.textContent = 'Taking you to secure payment…';
-        window.location.href = url;
-      } else {
-        showDone(ref);
-      }
+        showFormError('Sorry, we couldn’t send your order just now. Nothing has been charged. Please try again, or email hello@brewcraft.uk.');
+      });
     });
+
+    function finish(missingLogo) {
+      if (mode !== 'pay') { orderRef = null; showDone(ref, missingLogo); return; }
+      if (!missingLogo) { orderRef = null; goToPayment(ref, email); return; }
+      setBusy(false);
+      logoLate = true;
+      showFormError('We’ve got your order, but your logo didn’t upload. Please email it to hello@brewcraft.uk with the reference ' + ref + '. You can still pay now.');
+    }
   }
 
-  function showDone(ref) {
+  function showDone(ref, missingLogo) {
     document.getElementById('checkoutMain').hidden = true;
     if (mobileBar) { mobileBar.hidden = true; }
     setText('#doneRef', ref);
     setText('#doneTitle', 'Thanks, we’ve got your order');
-    setText('#doneText', 'We’ll confirm the details and email you an invoice within 24 hours. Nothing has been charged.');
+    setText('#doneText', 'We’ll confirm the details and email you an invoice within 24 hours. Nothing has been charged.' +
+      (missingLogo ? ' Your logo didn’t upload, so please email it to hello@brewcraft.uk with this reference.' : ''));
     done.hidden = false;
     done.focus();
     window.scrollTo({ top: 0, behavior: 'smooth' });
