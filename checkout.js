@@ -1,7 +1,6 @@
 /* Brewcraft — checkout
    1,000 cups  -> details (+ logo for new designs) -> Stripe payment link
-   3,000 cups  -> priced, sent to us as an order request (invoice follows)
-   5,000+      -> sent to us as a quote request
+   3,000+      -> priced, sent to us as an order request (invoice follows)
    Notifications: text via Formspree; logo file via FormSubmit (multipart POST in a hidden iframe). */
 (function () {
   'use strict';
@@ -34,16 +33,16 @@
   var type = q.get('type') || 'first';
   var lids = q.get('lids') === '1';
   if (['8oz', '12oz'].indexOf(size) === -1 || [1000, 3000, 5000, 10000].indexOf(qty) === -1 || ['first', 'repeat'].indexOf(type) === -1) {
-    window.location.replace('index.html#shop');
+    window.location.replace('shop.html');
     return;
   }
   var S = { size: size, qty: qty, type: type, lids: lids };
   var mode = BC.modeFor(qty);
   var first = type === 'first';
   var base = BC.priceFor(size, qty, type);
-  var lidsKnown = qty <= 3000;
-  var lidsCost = lids && lidsKnown ? BC.LIDS_PER_1000[size] * (qty / 1000) : 0;
-  var total = base === null ? null : base + lidsCost;
+  var lidsCost = lids ? BC.LIDS_PER_1000[size] * (qty / 1000) : 0;
+  var total = base + lidsCost;
+  var pallet = qty >= 3000;
   var qtyText = qty.toLocaleString('en-GB');
   var productUrl = size + '-cups.html?qty=' + qty + '&type=' + type + (lids ? '&lids=1' : '');
 
@@ -60,33 +59,35 @@
   function setup() {
     field('size').value = size; field('qty').value = qty; field('type').value = type; field('lids').value = lids ? 'yes' : 'no';
 
-    $('#sumImg').src = 'product-' + size + '.jpg';
+    $('#sumImg').src = 'images/cup-' + size + (lids ? '-lid' : '') + '.webp';
     setText('#sumItem', size + ' double-wall cups × ' + qtyText);
     setText('#sumType', first ? 'New design' : 'Reorder');
     $('#sumChange').href = productUrl;
-    setText('#sumItemPrice', base === null ? 'Quote' : BC.money(base));
+    setText('#sumItemPrice', BC.money(base));
     $('#sumLidsRow').hidden = !lids;
     setText('#sumLids', 'Matching lids × ' + qtyText);
-    setText('#sumLidsPrice', lidsKnown ? BC.money(lidsCost) : 'In quote');
-    setText('#sumTotalLabel', mode === 'pay' ? 'Total due today' : (mode === 'request' ? 'Estimated total' : 'Your price'));
-    setText('#sumTotal', total === null ? 'Quote' : BC.money(total));
-    setText('#mbTotal', total === null ? 'Quote' : BC.money(total));
-    setText('#mbLabel', mode === 'pay' ? 'Total due today' : (mode === 'request' ? 'Estimated total' : 'Your price'));
-    setText('#sumPer', base === null ? 'Priced individually for your order' : '≈ ' + (Math.round(base / qty * 1000) / 10) + 'p per cup (cups only)');
+    setText('#sumLidsPrice', BC.money(lidsCost));
+    setText('#sumTotalLabel', mode === 'pay' ? 'Total due today' : 'Order total');
+    setText('#sumTotal', BC.money(total));
+    setText('#mbTotal', BC.money(total));
+    setText('#mbLabel', mode === 'pay' ? 'Total due today' : 'Order total');
+    setText('#sumPer', BC.perCup(base, qty) + ' per cup' + (lids ? ', before lids' : ''));
 
-    var notes = [qty >= 3000 ? 'UK pallet delivery included' : 'UK delivery included', 'We email a proof for approval before printing'];
-    notes.push(first ? '£' + BC.SETUP_FEE + ' one-off artwork setup, invoiced separately' : 'No setup fee on reorders');
+    var notes = [pallet ? 'UK pallet delivery included' : 'UK delivery included', 'You approve a proof before we print'];
+    notes.push(first ? 'Artwork included, no setup fee' : 'Printed from your existing artwork');
     $('#sumNotes').innerHTML = notes.map(function (n) { return '<li>' + n + '</li>'; }).join('');
 
-    var label = mode === 'pay' ? 'Continue to payment' : (mode === 'request' ? 'Request this order' : 'Request a quote');
+    var label = mode === 'pay' ? 'Continue to payment' : 'Send order';
     submitBtn.textContent = label;
     if (mobileBtn) { mobileBtn.textContent = label; }
     setText('#sumHelp', mode === 'pay' ? 'You’ll pay securely with Stripe on the next step.'
-      : (mode === 'request' ? 'No payment today. We’ll confirm your order and email an invoice within 24 hours.'
-        : 'No payment today. We’ll email your quote within 24 hours.'));
+      : 'No payment today. We’ll confirm your order and email an invoice within 24 hours.');
 
     logoPanel.hidden = !first;
     logoInput.disabled = !first;
+    $('#palletField').hidden = !pallet;
+    field('pallet_delivery').disabled = !pallet;
+    setText('#notesHint', first ? 'QR code links, brand colours or anything else we should know.' : 'Anything we should change or know about this reorder.');
   }
 
   // ---------- Logo upload UI ----------
@@ -148,7 +149,7 @@
   }
   function validate() {
     var firstBad = null;
-    form.querySelectorAll('input[required], textarea[required]').forEach(function (el) {
+    form.querySelectorAll('input[required], select[required], textarea[required]').forEach(function (el) {
       if (el.disabled) { return; }
       clearError(el);
       var msg = '';
@@ -210,8 +211,8 @@
     var ref = makeRef();
     var email = field('email').value.trim();
     var desc = size + ' × ' + qtyText + ' (' + (first ? 'new design' : 'reorder') + ')' + (lids ? ' + matching lids' : '');
-    var totalText = total === null ? 'Quote requested' : BC.money(total) + (mode === 'pay' ? ' (paid via Stripe)' : ' (estimate — invoice to follow)');
-    var kind = mode === 'pay' ? 'Order' : (mode === 'request' ? 'Order request' : 'Quote request');
+    var totalText = BC.money(total) + (mode === 'pay' ? ' (sent to Stripe to pay — check payment arrived)' : ' (invoice to follow)');
+    var kind = mode === 'pay' ? 'Order' : 'Order request';
 
     var payload = {
       _subject: 'Brewcraft ' + kind + ' ' + ref + ' — ' + desc,
@@ -219,11 +220,12 @@
       type_of_request: kind,
       order: desc,
       total: totalText,
-      setup_fee: first ? '£' + BC.SETUP_FEE + ' (invoice separately)' : 'none',
       name: field('name').value.trim(),
       business: field('business').value.trim(),
       email: email,
       delivery_address: field('address').value.trim(),
+      pallet_delivery: pallet ? field('pallet_delivery').value : 'Not needed',
+      notes: field('notes').value.trim(),
       logo_file: first && logoInput.files[0] ? logoInput.files[0].name + ' (sent by email separately, same reference)' : ''
     };
 
@@ -236,7 +238,7 @@
     postFormspree(payload).then(function (ok) {
       if (!ok && mode !== 'pay') {
         setBusy(false);
-        showFormError('Sorry — we couldn’t send your request just now. Please try again, or email hello@brewcraft.uk and quote your details.');
+        showFormError('Sorry, we couldn’t send your order just now. Please try again, or email hello@brewcraft.uk.');
         return null;
       }
       return first ? postFormSubmit() : true;
@@ -246,7 +248,7 @@
         var url = stripeUrl(ref, email);
         if (!url) {
           setBusy(false);
-          showFormError('Sorry — we couldn’t open the payment page. Please email hello@brewcraft.uk and we’ll sort it out.');
+          showFormError('Sorry, we couldn’t open the payment page. Please email hello@brewcraft.uk and we’ll sort it out.');
           return;
         }
         submitBtn.textContent = 'Taking you to secure payment…';
@@ -261,10 +263,8 @@
     document.getElementById('checkoutMain').hidden = true;
     if (mobileBar) { mobileBar.hidden = true; }
     setText('#doneRef', ref);
-    setText('#doneTitle', mode === 'request' ? 'Thanks — your order request is in' : 'Thanks — your quote request is in');
-    setText('#doneText', mode === 'request'
-      ? 'We’ll confirm the details and email you an invoice within 24 hours. Nothing has been charged.'
-      : 'We’ll email your quote within 24 hours. Nothing has been charged.');
+    setText('#doneTitle', 'Thanks, we’ve got your order');
+    setText('#doneText', 'We’ll confirm the details and email you an invoice within 24 hours. Nothing has been charged.');
     done.hidden = false;
     done.focus();
     window.scrollTo({ top: 0, behavior: 'smooth' });

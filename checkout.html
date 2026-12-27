@@ -11,26 +11,25 @@
 <meta property="og:title" content="Checkout | Brewcraft">
 <meta property="og:description" content="Complete your Brewcraft cup order.">
 <meta property="og:url" content="https://brewcraft.uk/checkout.html">
-<meta property="og:image" content="https://brewcraft.uk/hero-cup.jpg">
+<meta property="og:image" content="https://brewcraft.uk/images/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#3B6E11">
-<link rel="icon" type="image/png" href="favicon.png">
+<meta name="theme-color" content="#FFF1DC">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&display=swap">
-<link rel="stylesheet" href="styles.css">
-<script src="prices.js" defer></script>
-<script src="checkout.js" defer></script>
+<link rel="preload" href="fonts/bricolage-grotesque-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=4">
+<script src="prices.js?v=4" defer></script>
+<script src="checkout.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="index.html" aria-label="Brewcraft — home"><img src="logo-cream.png" width="94" height="62" alt="Brewcraft"></a>
+    <a class="brand" href="index.html" aria-label="Brewcraft home"><img src="brand/logo.svg" width="186" height="50" alt="Brewcraft"></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
     <nav id="site-nav" class="site-nav" aria-label="Main">
-      <a href="index.html" aria-current="page">Shop</a>
+      <a href="shop.html" aria-current="page">Shop</a>
       <a href="faq.html">FAQ</a>
       <a href="contact.html">Contact</a>
     </nav>
@@ -61,11 +60,18 @@
           <div class="upload" id="upload">
             <input type="file" id="logo" name="logo" accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.ai,.eps" required aria-labelledby="logoLabel" aria-describedby="logoHint" data-desc="logoHint">
             <div class="upload-thumb" id="uploadThumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
-            <div class="upload-text"><strong id="uploadName">Choose a file</strong><span id="logoHint">PNG, JPG, SVG, PDF, AI or EPS · up to 8 MB. A vector file (SVG, AI, EPS) gives the sharpest print.</span></div>
+            <div class="upload-text"><strong id="uploadName">Choose a file</strong><span id="logoHint">PNG, JPG, SVG, PDF, AI or EPS, up to 8 MB. An SVG, AI or EPS file prints sharpest.</span></div>
           </div>
         </div>
       </section>
 
+
+      <section class="panel">
+        <h2>Anything else?</h2>
+        <div class="field" id="palletField" hidden><label for="pallet_delivery">Can you take a pallet delivery?</label><span class="hint" id="pal-h">Orders this size usually arrive on a pallet.</span>
+          <select id="pallet_delivery" name="pallet_delivery" required disabled aria-describedby="pal-h" data-desc="pal-h"><option value="">Choose one</option><option>Yes</option><option>No</option><option>Not sure</option></select></div>
+        <div class="field"><label for="notes">Notes <span class="opt">(optional)</span></label><span class="hint" id="notesHint">QR code links, brand colours or anything else we should know.</span><textarea id="notes" name="notes" rows="3" aria-describedby="notesHint"></textarea></div>
+      </section>
 
       <input type="hidden" name="_subject" value="Brewcraft order">
       <input type="hidden" name="_captcha" value="false">
@@ -78,8 +84,8 @@
     <aside class="summary" id="summary" aria-label="Order summary">
       <h2>Your order</h2>
       <div class="sum-item">
-        <img id="sumImg" src="product-8oz.jpg" width="72" height="72" alt="">
-        <p><strong id="sumItem"></strong><br><span class="muted small" id="sumType"></span> · <a id="sumChange" href="index.html#shop">Change</a></p>
+        <img id="sumImg" src="images/cup-8oz.webp" width="84" height="84" alt="">
+        <p><strong id="sumItem"></strong><br><span class="muted small" id="sumType"></span> · <a id="sumChange" href="shop.html">Change</a></p>
       </div>
       <div class="sum-row"><span>Cups</span><span id="sumItemPrice"></span></div>
       <div class="sum-row" id="sumLidsRow" hidden><span id="sumLids"></span><span id="sumLidsPrice"></span></div>
@@ -95,12 +101,12 @@
   </div>
 
   <section class="done" id="orderDone" tabindex="-1" hidden>
-    <h2 id="doneTitle">Thanks — your request is in</h2>
+    <h2 id="doneTitle">Thanks, we’ve got your order</h2>
     <p>Your reference is</p>
     <div class="ref" id="doneRef"></div>
     <p id="doneText"></p>
-    <p class="muted small">We’ve also sent your details to our team. Questions? Email <a href="mailto:hello@brewcraft.uk">hello@brewcraft.uk</a> and quote your reference.</p>
-    <p><a class="btn btn-primary" href="index.html">Back to the shop</a></p>
+    <p class="muted small">Questions? Email <a href="mailto:hello@brewcraft.uk">hello@brewcraft.uk</a> and quote your reference.</p>
+    <p><a class="btn btn-primary" href="shop.html">Back to the shop</a></p>
   </section>
 </div>
 </main>
@@ -112,9 +118,9 @@
 <footer class="site-footer">
   <div class="container">
     <div class="footer-row">
-      <a class="footer-logo" href="index.html"><img src="logo-ink.png" width="88" height="58" alt="Brewcraft"></a>
+      <a class="footer-logo" href="index.html"><img src="brand/logo-dark-background.svg" width="216" height="58" alt="Brewcraft"></a>
       <nav class="footer-links" aria-label="Footer">
-        <a href="index.html">Shop</a>
+        <a href="shop.html">Shop</a>
         <a href="faq.html">FAQ</a>
         <a href="contact.html">Contact</a>
         <a href="privacy.html">Privacy</a>
@@ -123,14 +129,10 @@
     </div>
     <div class="footer-bottom">
       <span>© 2026 Brewcraft, a trading name of Hertfordshire Trade Supplies.</span>
-      <span><a href="mailto:hello@brewcraft.uk">hello@brewcraft.uk</a></span>
+      <a href="mailto:hello@brewcraft.uk">hello@brewcraft.uk</a>
     </div>
   </div>
 </footer>
-<div class="cookie" id="cookie" role="region" aria-label="Cookie notice" hidden>
-  <p>We only use essential cookies — for secure payments through Stripe and to remember this notice. No tracking or advertising. <a href="privacy.html#cookies">Details</a></p>
-  <button class="btn btn-accent" type="button" id="cookieOk">OK</button>
-</div>
-<script src="site.js" defer></script>
+<script src="site.js?v=4" defer></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Brewcraft — shared behaviour: mobile nav, cookie notice, contact form */
+/* Brewcraft — shared behaviour: mobile nav, contact form */
 (function () {
   'use strict';
 
@@ -16,22 +16,6 @@
         toggle.setAttribute('aria-expanded', 'false');
       });
     });
-  }
-
-  // ---- Cookie notice (essential cookies only; remembered in localStorage)
-  var KEY = 'bc_cookie_ok';
-  var bar = document.getElementById('cookie');
-  if (bar) {
-    var dismissed = false;
-    try { dismissed = !!localStorage.getItem(KEY); } catch (e) { /* storage blocked: show the notice */ }
-    if (!dismissed) { bar.hidden = false; }
-    var ok = document.getElementById('cookieOk');
-    if (ok) {
-      ok.addEventListener('click', function () {
-        try { localStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ }
-        bar.hidden = true;
-      });
-    }
   }
 
   // ---- Contact form (posts to Formspree, shows the result in place)
@@ -56,7 +40,7 @@
         if (!r.ok) { throw new Error('bad status'); }
         cf.reset();
         status.className = 'notice notice-ok';
-        status.textContent = 'Thanks — your message is on its way. We reply within 24 hours.';
+        status.textContent = 'Thanks, your message is on its way. We reply within 24 hours.';
       }).catch(function () {
         status.className = 'notice notice-error';
         status.textContent = 'Sorry, that didn’t send. Please try again, or email hello@brewcraft.uk.';

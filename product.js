@@ -1,53 +1,56 @@
-/* Brewcraft — product page: live prices. The form also works without JavaScript (plain GET to checkout.html). */
+/* Brewcraft — product page: live prices and photos. The form also works without JavaScript (plain GET to checkout.html). */
 (function () {
   'use strict';
   var form = document.getElementById('buyForm');
   if (!form || !window.BC) { return; }
   var size = form.elements['size'].value;
+  var QTYS = [1000, 3000, 5000, 10000];
+  var main = document.getElementById('mainPhoto');
+  var thumbs = document.querySelectorAll('.thumbs button');
 
-  function $(id) { return document.getElementById(id); }
-  function set(id, text) { var n = $(id); if (n) { n.textContent = text; } }
-  function state() {
-    return {
-      qty: parseInt(form.elements['qty'].value, 10),
-      type: form.elements['type'].checked ? 'repeat' : 'first',
-      lids: form.elements['lids'].checked
-    };
-  }
+  function set(id, text) { var n = document.getElementById(id); if (n) { n.textContent = text; } }
 
   function render() {
-    var s = state();
-    var mode = BC.modeFor(s.qty);
-    var base = BC.priceFor(size, s.qty, s.type);
-    var lidsCost = s.lids && s.qty <= 3000 ? BC.LIDS_PER_1000[size] * (s.qty / 1000) : 0;
+    var qty = parseInt(form.elements['qty'].value, 10);
+    var type = form.elements['type'].value;
+    var lids = form.elements['lids'].checked;
+    var pay = BC.modeFor(qty) === 'pay';
+    var base = BC.priceFor(size, qty, type);
+    var lidsCost = BC.LIDS_PER_1000[size] * (qty / 1000);
 
-    [1000, 3000, 5000, 10000].forEach(function (q) {
-      var p = BC.priceFor(size, q, s.type);
-      set('q' + q, p === null ? 'Get a quote' : BC.money(p));
+    QTYS.forEach(function (q) {
+      var p = BC.priceFor(size, q, type);
+      set('q' + q, BC.money(p));
+      set('u' + q, BC.perCup(p, q) + ' a cup');
     });
-    set('lidsPrice', '+ ' + BC.money(BC.LIDS_PER_1000[size] * (s.qty / 1000)));
-
-    set('priceMain', base === null ? 'Quote' : BC.money(base));
-    set('priceUnit', base === null ? 'priced individually' : 'for ' + s.qty.toLocaleString('en-GB') + ' cups');
-    set('buyTotal', base === null ? 'Quote' : BC.money(base + lidsCost));
-    set('buyLabel', mode === 'pay' ? 'Total' : (mode === 'request' ? 'Estimated total' : 'Your price'));
-    set('buyBtn', mode === 'quote' ? 'Request a quote' : 'Order now');
-    set('buyNote', s.type === 'first'
-      ? 'UK delivery included. + £' + BC.SETUP_FEE + ' one-off artwork setup, invoiced separately.'
-      : 'UK delivery included. No setup fee on reorders.');
+    set('lidsPrice', '+ ' + BC.money(lidsCost));
+    set('buyTotal', BC.money(base + (lids ? lidsCost : 0)));
+    set('buyFor', qty.toLocaleString('en-GB') + ' cups' + (lids ? ' with lids' : ''));
+    set('buyNote', (type === 'first' ? 'Includes artwork, a proof to approve and UK delivery.' : 'Same artwork as last time. UK delivery included.') +
+      (pay ? '' : ' Nothing to pay now, we’ll email an invoice.'));
   }
 
-  form.addEventListener('change', render);
+  // ---------- Photos: thumbnails, and the cup gains a lid when lids are added
+  function show(btn) {
+    main.src = btn.getAttribute('data-src');
+    main.alt = btn.getAttribute('data-alt');
+    thumbs.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+  }
+  thumbs.forEach(function (b) { b.addEventListener('click', function () { show(b); }); });
+  function lidPhoto() { show(document.querySelector('.thumbs [data-lid="' + (form.elements['lids'].checked ? '1' : '0') + '"]')); }
 
-  // Pre-select from the link (?qty=3000&type=repeat&lids=1)
-  var q = new URLSearchParams(window.location.search);
-  [['qty', ['1000', '3000', '5000', '10000']], ['type', ['first', 'repeat']]].forEach(function (p) {
-    var v = q.get(p[0]);
-    if (v && p[1].indexOf(v) !== -1) {
-      form.querySelectorAll('input[name="' + p[0] + '"]').forEach(function (r) { r.checked = (r.type === 'checkbox') ? true : (r.value === v); });
-    }
+  form.addEventListener('change', function (e) {
+    render();
+    if (e.target.name === 'lids') { lidPhoto(); }
   });
-  if (q.get('lids') === '1') { form.elements['lids'].checked = true; }
+
+  // ---------- Pre-select from the link (?qty=3000&type=repeat&lids=1)
+  var q = new URLSearchParams(window.location.search);
+  [['qty', QTYS.map(String)], ['type', ['first', 'repeat']]].forEach(function (p) {
+    var v = q.get(p[0]);
+    if (v && p[1].indexOf(v) !== -1) { form.elements[p[0]].value = v; }
+  });
+  if (q.get('lids') === '1') { form.elements['lids'].checked = true; lidPhoto(); }
 
   render();
 })();
