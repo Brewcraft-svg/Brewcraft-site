@@ -1,11 +1,10 @@
 /* Brewcraft — price list (edit prices here only; used by the product pages and checkout) */
 window.BC = {
   PRICES: {
-    '8oz':  { 1000: { first: 210, repeat: 175 }, 3000: { first: 585, repeat: 505 } },
-    '12oz': { 1000: { first: 230, repeat: 195 }, 3000: { first: 645, repeat: 565 } }
+    '8oz':  { 1000: { first: 210, repeat: 175 }, 3000: { first: 585, repeat: 505 }, 5000: { first: 855, repeat: 810 }, 10000: { first: 1545, repeat: 1500 } },
+    '12oz': { 1000: { first: 230, repeat: 195 }, 3000: { first: 645, repeat: 565 }, 5000: { first: 920, repeat: 875 }, 10000: { first: 1695, repeat: 1650 } }
   },
   LIDS_PER_1000: { '8oz': 35, '12oz': 38 },
-  SETUP_FEE: 35,
   STRIPE: {
     '8oz-first':        'https://buy.stripe.com/9B6cN49jBgox7rieD12B200',
     '8oz-first-lids':   'https://buy.stripe.com/9B67sKcvNb4dh1ScuT2B201',
@@ -24,5 +23,7 @@ window.BC = {
     var p = BC.PRICES[size];
     return p && p[qty] ? p[qty][type] : null;
   },
-  modeFor: function (qty) { return qty === 1000 ? 'pay' : (qty === 3000 ? 'request' : 'quote'); }
+  perCup: function (total, qty) { return Math.round(total * 1000 / qty) / 10 + 'p'; },
+  // 1,000 cups are paid by card. Larger orders are sent to us and invoiced.
+  modeFor: function (qty) { return qty === 1000 ? 'pay' : 'request'; }
 };
