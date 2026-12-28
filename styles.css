@@ -240,6 +240,18 @@ input[type=text]:focus, input[type=email]:focus, select:focus, textarea:focus { 
 .prose h3 { font-size: 1.2rem; margin: 24px 0 8px; }
 .prose ul { padding-left: 22px; }
 .prose table { font-size: .95rem; }
+.guide-w { max-width: 760px; margin-inline: auto; }
+.guide { padding: 48px 0 112px; font-size: 1.125rem; }
+.guide-w .crumbs { padding: 0 0 20px; font-size: .95rem; margin: 0; }
+.guide-img { width: 100%; height: auto; border-radius: var(--r-lg); margin-bottom: 32px; }
+.guide h2 { font-size: clamp(1.7rem, 3vw, 2.1rem); margin: 56px 0 14px; }
+.guide h3 { font-size: 1.3rem; margin: 28px 0 6px; }
+.guide li { margin: 0 0 10px; }
+.guide .info { margin: 24px 0; }
+.guide table { font-size: 1.02rem; }
+.guide-end { background: var(--cream); border-radius: var(--r-lg); padding: 36px 32px; margin-top: 64px; }
+.guide-end h2 { margin-top: 0; }
+.guide-btns { display: flex; gap: 12px; flex-wrap: wrap; }
 .notice { padding: 14px 16px; border-radius: 12px; margin-bottom: 16px; font-weight: 500; }
 .notice-ok { background: var(--cream); }
 .notice-error { background: #FCE3DC; color: var(--danger); }

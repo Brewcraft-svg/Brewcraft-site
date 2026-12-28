@@ -1,8 +1,17 @@
 /* Brewcraft — product page: live prices and photos. The form also works without JavaScript (plain GET to checkout.html). */
 (function () {
   'use strict';
+  if (!window.BC) { return; }
+
+  // ---------- Price tables (cup pages and guides), always taken from prices.js
+  document.querySelectorAll('[data-price], [data-each]').forEach(function (n) {
+    var k = (n.getAttribute('data-price') || n.getAttribute('data-each')).split('-');
+    var p = BC.priceFor(k[0], +k[1], k[2]);
+    if (p !== null) { n.textContent = n.hasAttribute('data-price') ? BC.money(p) : BC.perCup(p, +k[1]) + ' each'; }
+  });
+
   var form = document.getElementById('buyForm');
-  if (!form || !window.BC) { return; }
+  if (!form) { return; }
   var size = form.elements['size'].value;
   var QTYS = [1000, 3000, 5000, 10000];
   var main = document.getElementById('mainPhoto');
@@ -29,13 +38,6 @@
     set('buyNote', (type === 'first' ? 'Includes artwork, a proof to approve and UK delivery.' : 'Same artwork as last time. UK delivery included.') +
       (pay ? '' : ' Nothing to pay now, we’ll email an invoice.'));
   }
-
-  // ---------- Price table further down the page, always taken from prices.js
-  document.querySelectorAll('[data-price], [data-each]').forEach(function (n) {
-    var k = (n.getAttribute('data-price') || n.getAttribute('data-each')).split('-');
-    var p = BC.priceFor(k[0], +k[1], k[2]);
-    if (p !== null) { n.textContent = n.hasAttribute('data-price') ? BC.money(p) : BC.perCup(p, +k[1]) + ' each'; }
-  });
 
   // ---------- Photos: thumbnails, and the cup gains a lid when lids are added
   function show(btn) {
