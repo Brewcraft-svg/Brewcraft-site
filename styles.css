@@ -237,6 +237,7 @@ input[type=text]:focus, input[type=email]:focus, select:focus, textarea:focus { 
 /* Text pages */
 .narrow { max-width: 780px; padding: 56px 0 112px; }
 .prose h2 { font-size: 1.5rem; letter-spacing: -.02em; margin: 40px 0 10px; }
+.prose h3 { font-size: 1.2rem; margin: 24px 0 8px; }
 .prose ul { padding-left: 22px; }
 .prose table { font-size: .95rem; }
 .notice { padding: 14px 16px; border-radius: 12px; margin-bottom: 16px; font-weight: 500; }

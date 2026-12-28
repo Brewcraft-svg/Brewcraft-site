@@ -18,7 +18,7 @@
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -51,12 +51,15 @@
   <li>Payment details, which are entered on Stripe’s secure page — we never see or store your card number</li>
 </ul>
 
+<p>When you visit the site we also count page views, as explained in <a href="#cookies">section 8</a>.</p>
+
 <h2>3. How we use your data</h2>
 <ul>
   <li>To respond to your enquiries and provide quotes</li>
   <li>To prepare artwork, send proofs, and make and deliver your order</li>
   <li>To send order updates and delivery notifications</li>
   <li>To remind you when stock may be running low</li>
+  <li>To see which pages are useful, so we can improve the site</li>
   <li>To meet our legal and financial obligations</li>
 </ul>
 
@@ -70,7 +73,7 @@
   <li><strong>Stripe</strong>, our payment processor</li>
   <li><strong>Google</strong>, whose email service delivers your order form, including any logo file you upload, to our inbox</li>
   <li><strong>Formspree</strong>, which passes on contact form messages, and order details if our main order system is unavailable</li>
-  <li><strong>Cloudflare</strong>, which provides our domain, security and content delivery and therefore handles visitors’ IP addresses</li>
+  <li><strong>Cloudflare</strong>, which provides our domain, security and content delivery and therefore handles visitors’ IP addresses. It also counts visits to our site (see <a href="#cookies">section 8</a>)</li>
 </ul>
 
 <h2>6. How long we keep your data</h2>
@@ -87,13 +90,20 @@
 </ul>
 <p>To use any of these rights, email <a href="mailto:hello@brewcraft.uk">hello@brewcraft.uk</a>. We’ll respond within 30 days.</p>
 
-<h2 id="cookies">8. Cookies</h2>
-<p>We use essential cookies and similar storage only. We don’t use analytics, advertising or tracking cookies.</p>
+<h2 id="cookies">8. Cookies and visitor counts</h2>
+<h3>Counting visits</h3>
+<p>We use Cloudflare Web Analytics to see how many people visit, which pages they look at, which site they came from, their country, the type of device and browser they use, and how quickly pages load. We only use it to improve this site. It doesn’t use cookies, follow you around other websites or build a profile of you.</p>
+<p>You can turn it off for this browser at any time:</p>
+<p><button class="btn btn-primary" type="button" id="statsSwitch" hidden>Don’t count my visits</button></p>
+<p class="muted small" id="statsStatus" role="status">Turn on JavaScript to use this switch. With JavaScript off, your visits aren’t counted.</p>
+<h3>Cookies and storage</h3>
+<p>We only use essential cookies and similar storage. We don’t use analytics, advertising or tracking cookies.</p>
 <div class="table-wrap"><table>
   <thead><tr><th>Name</th><th>Set by</th><th>Purpose</th><th>Lasts</th></tr></thead>
   <tbody>
     <tr><td>__stripe_mid, __stripe_sid</td><td>Stripe</td><td>Fraud prevention when you pay on Stripe’s checkout page.</td><td>1 year / 30 minutes</td></tr>
     <tr><td>Security cookies (such as __cf_bm)</td><td>Cloudflare</td><td>May be set to protect the site from automated traffic.</td><td>Short-lived</td></tr>
+    <tr><td>bc-no-stats</td><td>Brewcraft</td><td>Remembers that you’ve asked us not to count your visits. Only saved if you use the switch above.</td><td>Until you switch it back or clear your browser data</td></tr>
   </tbody>
 </table></div>
 <p>Because these are strictly necessary, UK GDPR and PECR don’t require your consent for them.</p>
@@ -113,7 +123,7 @@
         <a href="shop.html">Shop</a>
         <a href="faq.html">FAQ</a>
         <a href="contact.html">Contact</a>
-        <a href="privacy.html">Privacy</a>
+        <a href="privacy.html">Privacy and cookies</a>
         <a href="https://instagram.com/brewcraftuk" rel="noopener" target="_blank">Instagram</a>
       </nav>
     </div>
@@ -123,6 +133,6 @@
     </div>
   </div>
 </footer>
-<script src="site.js?v=4" defer></script>
+<script src="site.js?v=5" defer></script>
 </body>
 </html>

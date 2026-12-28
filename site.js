@@ -1,6 +1,35 @@
-/* Brewcraft — shared behaviour: mobile nav, contact form */
+/* Brewcraft — shared behaviour: visitor counts, mobile nav, contact form */
 (function () {
   'use strict';
+
+  // ---- Visitor counts (Cloudflare Web Analytics, no cookies).
+  // Off for anyone who has used the switch on the privacy page.
+  var OFF = 'bc-no-stats';
+  function statsOff() { try { return localStorage.getItem(OFF) === '1'; } catch (e) { return false; } }
+  if (location.hostname === 'brewcraft.uk' && !statsOff()) {
+    var b = document.createElement('script');
+    b.type = 'module';
+    b.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    b.setAttribute('data-cf-beacon', '{"token": "3370b2d0507b41aaaac11991b42b002b"}');
+    document.body.appendChild(b);
+  }
+  var sw = document.getElementById('statsSwitch');
+  if (sw) {
+    var note = document.getElementById('statsStatus');
+    var show = function () {
+      sw.textContent = statsOff() ? 'Count my visits again' : 'Don’t count my visits';
+      note.textContent = statsOff() ? 'Your visits aren’t being counted in this browser.' : 'Your visits are included in our counts.';
+    };
+    sw.hidden = false;
+    show();
+    sw.addEventListener('click', function () {
+      try { if (statsOff()) { localStorage.removeItem(OFF); } else { localStorage.setItem(OFF, '1'); } } catch (e) {
+        note.textContent = 'Your browser wouldn’t let us save that. Please check its privacy settings.';
+        return;
+      }
+      show();
+    });
+  }
 
   // ---- Mobile navigation
   var header = document.querySelector('.site-header');
