@@ -75,7 +75,7 @@
     setText('#sumPer', BC.perCup(base, qty) + ' per cup' + (lids ? ', before lids' : ''));
 
     var notes = [pallet ? 'UK pallet delivery included' : 'UK delivery included', 'You approve a proof before we print'];
-    notes.push(first ? 'Artwork included, no setup fee' : 'Printed from your existing artwork');
+    notes.push(first ? 'Artwork and print setup included' : 'Printed from your existing artwork');
     $('#sumNotes').innerHTML = notes.map(function (n) { return '<li>' + n + '</li>'; }).join('');
 
     var label = mode === 'pay' ? 'Continue to payment' : 'Send order';
