@@ -30,6 +30,13 @@
       (pay ? '' : ' Nothing to pay now, we’ll email an invoice.'));
   }
 
+  // ---------- Price table further down the page, always taken from prices.js
+  document.querySelectorAll('[data-price], [data-each]').forEach(function (n) {
+    var k = (n.getAttribute('data-price') || n.getAttribute('data-each')).split('-');
+    var p = BC.priceFor(k[0], +k[1], k[2]);
+    if (p !== null) { n.textContent = n.hasAttribute('data-price') ? BC.money(p) : BC.perCup(p, +k[1]) + ' each'; }
+  });
+
   // ---------- Photos: thumbnails, and the cup gains a lid when lids are added
   function show(btn) {
     main.src = btn.getAttribute('data-src');

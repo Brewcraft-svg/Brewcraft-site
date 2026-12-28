@@ -180,6 +180,17 @@ legend { font-weight: 700; margin-bottom: 10px; padding: 0; }
 .buy-total strong { font: 700 3rem/1 var(--head); letter-spacing: -.04em; }
 .buy-note { color: var(--muted); margin: 16px 0 0; font-size: .98rem; }
 
+/* Product page: information below the order form */
+.band { background: var(--cream); }
+.band .info th, .band .info td { border-bottom-color: #F0DCC2; }
+.sub { color: var(--muted); font-size: 1.15rem; margin: 18px 0 0; }
+.after { margin: 20px 0 0; }
+.info { margin-top: 28px; font-variant-numeric: tabular-nums; }
+.info tbody th { font-weight: 700; }
+.info small { display: block; color: var(--muted); font-size: .88rem; }
+.halves { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+.halves h2, .compare h2 { font-size: clamp(2rem, 3.6vw, 2.8rem); }
+
 /* Checkout */
 .checkout-head { padding: 48px 0 8px; }
 .checkout { display: grid; grid-template-columns: 1fr 410px; gap: 64px; padding: 28px 0 112px; align-items: start; }
@@ -247,7 +258,7 @@ input[type=text]:focus, input[type=email]:focus, select:focus, textarea:focus { 
 
 @media (max-width: 1000px) {
   .section { padding: 84px 0; }
-  .product, .checkout, .why, .compare, .faq-split { grid-template-columns: 1fr; gap: 44px; }
+  .product, .checkout, .why, .compare, .halves, .faq-split { grid-template-columns: 1fr; gap: 44px; }
   .faq-split { gap: 28px; }
   .product-media, .summary { position: static; }
   .gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
