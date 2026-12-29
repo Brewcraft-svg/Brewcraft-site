@@ -19,12 +19,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css?v=9">
-<link rel="stylesheet" href="designer.css?v=3">
+<link rel="stylesheet" href="designer.css?v=4">
 <script src="prices.js?v=5" defer></script>
 <script src="qrcode.js?v=1" defer></script>
 <script src="design-store.js?v=1" defer></script>
 <script src="cup3d.js?v=2" defer></script>
-<script src="designer.js?v=4" defer></script>
+<script src="designer.js?v=5" defer></script>
 </head>
 <body class="d-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -53,6 +53,10 @@
         <div class="d-bar">
           <div role="group" aria-label="View"><button type="button" id="vFront" aria-pressed="true">Front</button><button type="button" id="vBack" aria-pressed="false">Back</button><button type="button" id="vFlat" aria-pressed="false">Flat</button></div>
           <div><button type="button" class="ic" id="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="ic" id="redo" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
+        </div>
+        <div class="quick" id="quick" role="group" aria-label="Centre the selected item" hidden>
+          <button type="button" id="qAcross"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M2 12h6M6 9l3 3-3 3M22 12h-6M18 9l-3 3 3 3"/></svg>Front centre</button>
+          <button type="button" id="qMiddle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M12 2v6M9 6l3 3 3-3M12 22v-6M9 18l3-3 3 3"/></svg>Middle height</button>
         </div>
         <div class="empty" id="empty"><button class="btn btn-primary" type="button" id="emptyBtn">Add your logo</button></div>
       </div>

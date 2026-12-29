@@ -25,6 +25,10 @@
 .d-bar button:disabled { opacity: .32; cursor: default; background: none; }
 .d-bar svg { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .d-bar .ic { padding: 0 11px; }
+.quick { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 2; display: flex; gap: 4px; background: #fff; border-radius: 999px; padding: 4px; }
+.quick button { display: flex; align-items: center; gap: 7px; border: 0; background: none; font: 700 .98rem var(--body); color: var(--espresso); min-height: 40px; padding: 0 16px 0 13px; border-radius: 999px; cursor: pointer; }
+.quick button:hover { background: var(--cream); }
+.quick svg { width: 19px; height: 19px; fill: none; stroke: var(--orange); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .empty { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; z-index: 2; pointer-events: none; }
 .empty .btn { pointer-events: auto; min-height: 52px; }
 .d-under { display: flex; justify-content: space-between; gap: 6px 20px; flex-wrap: wrap; margin: 12px 4px 0; font-size: .95rem; color: var(--muted); }
