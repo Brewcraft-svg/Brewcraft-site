@@ -112,4 +112,4 @@
   .empty { bottom: 18px; }
   .d-sec, .item-panel { scroll-margin-top: calc(46svh + 40px); }
 }
-@media (max-width: 760px) { .item-panel .row-2 { grid-template-columns: 1fr 1fr; gap: 12px; } .item-panel { padding: 18px; } }
+@media (max-width: 760px) { .quick svg { display: none; } .quick button { padding: 0 13px; } .item-panel .row-2 { grid-template-columns: 1fr 1fr; gap: 12px; } .item-panel { padding: 18px; } }
