@@ -87,6 +87,7 @@
 
     logoPanel.hidden = !first;
     logoInput.disabled = !first || !!design;
+    field('rights').disabled = !first;      // reorders reuse artwork that was confirmed the first time
     $('#lastPanel').hidden = first;
     field('last_order').disabled = first;
     $('#palletField').hidden = !pallet;
@@ -192,6 +193,7 @@
       clearError(el);
       var msg = '';
       if (el.type === 'file') { msg = fileProblem(el.files && el.files[0]); }
+      else if (el.type === 'checkbox') { msg = el.checked ? '' : 'Please tick this box so we can print your artwork.'; }
       else if (!el.value.trim()) { msg = 'Please fill this in.'; }
       else if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())) { msg = 'Please enter a valid email address.'; }
       if (msg) { showError(el, msg); if (!firstBad || firstBad === last) { firstBad = el; } }
@@ -247,7 +249,7 @@
   }
   function sendOnce(data, file) {
     return withTimeout((design ? Promise.all(design.files.map(readFile)) : file ? readFile(file) : Promise.resolve(null)).then(function (f) {
-      if (design) { data.files = f; data.design = design.text; } else { data.file = f; }
+      if (design) { data.files = f; } else { data.file = f; }
       return fetch(ORDER_URL, {
         method: 'POST',
         credentials: 'omit',
@@ -290,6 +292,7 @@
     var art = design ? 'design' : 'logo';
     var desc = size + ' × ' + qtyText + ' (' + (first ? 'new design' : 'reorder') + ')' + (lids ? ' + matching lids' : '');
     var totalText = BC.money(total) + (mode === 'pay' ? ' (sent to Stripe to pay — check payment arrived)' : ' (invoice to follow)');
+    var confirmed = first ? 'Artwork rights: customer ticked the box to confirm permission and accept responsibility.' : '';
     var order = {
       ref: ref,
       order: desc,
@@ -301,6 +304,7 @@
       pallet: pallet ? field('pallet_delivery').value : 'Not needed',
       notes: field('notes').value.trim(),
       newDesign: first,
+      design: (design ? design.text + '\n' : '') + confirmed,
       lastOrder: first ? '' : field('last_order').value.trim()
     };
 
@@ -321,7 +325,7 @@
         pallet_delivery: order.pallet,
         notes: order.notes,
         last_order: first ? 'Not needed (new design)' : order.lastOrder || 'Not given. Check this one first.',
-        design: design ? design.text : '',
+        design: order.design,
         logo_file: design ? 'DESIGN DID NOT UPLOAD. The customer has been asked to email a picture of it.' : file ? file.name + ' — DID NOT UPLOAD. The customer has been asked to email it.' : 'Not needed (reorder)'
       }).then(function (ok) {
         if (ok) { finish(!!file || !!design); return; }
@@ -352,7 +356,10 @@
   }
 
   // ---------- Wire up ----------
-  form.addEventListener('change', function (e) { if (e.target === logoInput) { onFileChange(); } });
+  form.addEventListener('change', function (e) {
+    if (e.target === logoInput) { onFileChange(); }
+    if (e.target.type === 'checkbox' && e.target.checked) { clearError(e.target); }
+  });
   form.addEventListener('input', function (e) {
     if (e.target.getAttribute('aria-invalid') === 'true' && e.target.type !== 'file') { clearError(e.target); }
   });

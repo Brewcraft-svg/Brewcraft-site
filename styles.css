@@ -208,6 +208,9 @@ input[type=text]:focus, input[type=email]:focus, select:focus, textarea:focus { 
 [aria-invalid="true"] { border-color: var(--danger) !important; }
 .field-error { color: var(--danger); font-size: .95rem; margin: 6px 0 0; font-weight: 500; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field label.check { display: flex; align-items: flex-start; font-weight: 400; margin: 0; }
+.field label.check input { margin-top: 2px; }
+.rights { margin-top: 18px; }
 .hp { position: absolute; left: -9999px; }
 .design-card { background: var(--cream); border-radius: var(--r-lg); overflow: hidden; }
 .design-card img { width: 100%; } .design-card p { margin: 0; padding: 16px 20px 18px; }
