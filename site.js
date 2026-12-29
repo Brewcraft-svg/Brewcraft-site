@@ -2,6 +2,9 @@
 (function () {
   'use strict';
 
+  // Old links to /index.html still work, but show the plain brewcraft.uk address
+  if (location.pathname === '/index.html') { history.replaceState(null, '', '/' + location.search + location.hash); }
+
   // ---- Visitor counts (Cloudflare Web Analytics, no cookies).
   // Off for anyone who has used the switch on the privacy page.
   var OFF = 'bc-no-stats';
