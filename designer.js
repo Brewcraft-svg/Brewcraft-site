@@ -338,8 +338,8 @@
       g.beginPath(); g.arc(x, y, 13, 0, TAU); g.fillStyle = k === 'del' ? '#2B1814' : '#fff'; g.fill(); g.lineWidth = 1.75; g.strokeStyle = '#2B1814'; g.stroke();
       g.strokeStyle = k === 'del' ? '#fff' : '#2B1814'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath();
       if (k === 'del') { g.moveTo(x - 4, y - 4); g.lineTo(x + 4, y + 4); g.moveTo(x + 4, y - 4); g.lineTo(x - 4, y + 4); }
-      if (k === 'size') { g.moveTo(x - 4.5, y - 4.5); g.lineTo(x + 4.5, y + 4.5); g.moveTo(x + 4.5, y); g.lineTo(x + 4.5, y + 4.5); g.lineTo(x, y + 4.5); g.moveTo(x - 4.5, y); g.lineTo(x - 4.5, y - 4.5); g.lineTo(x, y - 4.5); }
-      if (k === 'turn') { g.arc(x, y, 5, -.5, 4.1); g.moveTo(x + 4.9, y - 6.5); g.lineTo(x + 4.6, y - 2.2); g.lineTo(x + .4, y - 3.4); }
+      if (k === 'size') { g.save(); g.translate(x, y); g.rotate((i.r || 0) * Math.PI / 180); g.translate(-x, -y); g.moveTo(x - 4.5, y - 4.5); g.lineTo(x + 4.5, y + 4.5); g.moveTo(x + 4.5, y); g.lineTo(x + 4.5, y + 4.5); g.lineTo(x, y + 4.5); g.moveTo(x - 4.5, y); g.lineTo(x - 4.5, y - 4.5); g.lineTo(x, y - 4.5); g.restore(); }
+      if (k === 'turn') { g.arc(x, y, 5.4, 0, 5.5); g.lineTo(x + 5.6, y - 2.2); g.moveTo(x + 5.6, y - 6); g.lineTo(x + 5.6, y - 2.2); g.lineTo(x + 1.8, y - 2.2); }   // clockwise arrow
       g.stroke(); g.lineCap = 'butt';
     }
   }
