@@ -69,6 +69,10 @@
 .picks button { border: 2px solid #F0DCC2; background: #fff; border-radius: 999px; min-height: 44px; padding: 0 16px; font: 500 .98rem var(--body); color: var(--espresso); cursor: pointer; }
 .picks button:hover { border-color: var(--line-strong); }
 .picks button[aria-pressed="true"] { border-color: var(--espresso); background: var(--espresso); color: var(--cream); }
+.own-add { font-weight: 500; font-size: .95rem; padding: 6px 0 0; }
+.own { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.own img { width: 30px; height: 30px; object-fit: contain; background: #fff; border-radius: 6px; padding: 3px; }
+.own .link { font-weight: 500; font-size: .95rem; }
 .qr-test { min-height: 46px; padding: 0 20px; font-size: 1rem; }
 .segs { display: flex; background: #fff; border: 2px solid var(--line-strong); border-radius: 12px; overflow: hidden; }
 .segs button { flex: 1; border: 0; background: none; font: 500 .96rem/1.2 var(--body); color: var(--espresso); min-height: 46px; padding: 4px 6px; cursor: pointer; }
