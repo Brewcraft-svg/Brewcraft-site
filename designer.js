@@ -14,10 +14,10 @@
   var INKS = [['Black', '#161413'], ['Brown', '#2B1814'], ['White', '#FFFFFF'], ['Cream', '#FFF1DC'], ['Orange', '#E2412A'], ['Forest', '#1F4D3A'], ['Navy', '#1D2A4A'], ['Pink', '#F3B8B4']];
   var NETS = [['ig', 'Instagram', '@yourcafe'], ['tt', 'TikTok', '@yourcafe'], ['fb', 'Facebook', 'yourcafe'], ['web', 'Website', 'yourcafe.co.uk']];
 
-  // Platform logos, 24 x 24, from the open Simple Icons set. Always drawn in plain black or white: Facebook and TikTok don't allow other colours.
+  // Platform logos, 24 x 24, from the open Simple Icons set. Always drawn in plain black or white, because Facebook doesn't allow other colours.
+  // TikTok is left out on purpose: its rules ask for written permission to print the logo, so it is always written as a word.
   var LOGOS = {
     ig: 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077',
-    tt: 'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z',
     fb: 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z'
   };
 
@@ -127,6 +127,21 @@
   function fontCss(name, px) { var f = FONTS.filter(function (x) { return x[0] === name; })[0] || FONTS[0]; return f[1] + ' ' + px + 'px "' + f[0] + '", sans-serif'; }
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function cleanLink(v) { v = (v || '').trim(); return v && !/^[a-z][a-z0-9+.-]*:/i.test(v) ? 'https://' + v : v; }
+  // What a QR code can open: key, button, example, words printed under it, help text
+  var OPENS = [
+    ['menu', 'Menu', 'yourcafe.co.uk/menu', 'Scan for our menu', 'Paste the link to your menu. It can be a page on your website or a PDF you’ve put online.'],
+    ['web', 'Website', 'yourcafe.co.uk', 'Visit our website', 'Type your website address.'],
+    ['ig', 'Instagram', '@yourcafe', 'Follow us on Instagram', 'Type your Instagram name and we’ll make the link.'],
+    ['rev', 'Reviews', 'g.page/r/…/review', 'Leave us a review', 'Google gives you a review link to share in your Business Profile. Copy it and paste it here.'],
+    ['any', 'Other', 'Paste any link', 'Scan me', 'Anything with a link works: a loyalty card, booking page, playlist or online order page.']
+  ];
+  function opens(i) { return OPENS.filter(function (o) { return o[0] === i.kind; })[0] || OPENS[0]; }
+  function qrLink(i) {
+    var v = (i.link || '').trim();
+    if (i.kind === 'ig' && v && !/[\/]/.test(v)) { return 'https://instagram.com/' + v.replace(/^@/, ''); }
+    return cleanLink(v);
+  }
+  function qrOk(i) { return i.kind === 'ig' && !/[\/]/.test(i.link || '') ? /^@?[a-z0-9._]{1,30}$/i.test((i.link || '').trim()) : linkOk(i.link); }
   function linkOk(v) { try { var u = new URL(cleanLink(v)); return !/^https?:$/.test(u.protocol) || /\.[a-z]{2,}$/i.test(u.hostname); } catch (e) { return false; } }
   function socialRows(i) { return NETS.filter(function (n) { return (i[n[0]] || '').trim(); }).map(function (n) { return [n[1], tidyHandle(n[0], i[n[0]]), n[0]]; }); }
   function drawLogo(g, net, x, y, size, col) {
@@ -176,8 +191,8 @@
           var W = s * k, m = W * .09, q = W - m * 2;
           g.fillStyle = '#fff'; rr(g, 0, 0, W, W * (1 + ch), W * .07); g.fill();
           g.fillStyle = i.color || '#161413';
-          if (linkOk(i.link)) {
-            var code = qrcode(0, 'M'); code.addData(unescape(encodeURIComponent(cleanLink(i.link))), 'Byte'); code.make();
+          if (qrOk(i)) {
+            var code = qrcode(0, 'M'); code.addData(unescape(encodeURIComponent(qrLink(i))), 'Byte'); code.make();
             var n = code.getModuleCount(), c = Math.max(4, Math.ceil(q / n)), qc = canvasOf(n * c, n * c), qg = qc.getContext('2d');
             qg.fillStyle = g.fillStyle;             // whole-pixel squares first, then fitted to the box, so there are no gaps
             for (var y = 0; y < n; y++) { for (var x = 0; x < n; x++) { if (code.isDark(y, x)) { qg.fillRect(x * c, y * c, c, c); } } }
@@ -194,10 +209,13 @@
     var rows = socialRows(i), ghost = !rows.length; if (ghost) { rows = [['Instagram', '@yourcafe', 'ig']]; }
     var marks = i.show !== 'words', gap = marks ? .5 : .6, RH = marks ? 1.62 : 1.42;
     var head = (i.head || '').trim(), box = i.style !== 'plain', P = box ? .75 : .12, lw = 0, hw = 0, hh = 0;
-    probe.font = '500 ' + Z + 'px "DM Sans", sans-serif'; if (marks) { lw = 1.14; } else { rows.forEach(function (r) { lw = Math.max(lw, probe.measureText(r[0]).width / Z * .74); }); }
-    probe.font = fontCss('DM Sans', Z); rows.forEach(function (r) { hw = Math.max(hw, probe.measureText(r[1]).width / Z); });
+    probe.font = '500 ' + Z + 'px "DM Sans", sans-serif'; var small = function (r) { return !marks || r[2] === 'tt'; };
+    if (marks) { lw = 1.14; } else { rows.forEach(function (r) { lw = Math.max(lw, probe.measureText(r[0]).width / Z * .74); }); }
+    probe.font = fontCss('DM Sans', Z); rows.forEach(function (r) { r.hw = probe.measureText(r[1]).width / Z; hw = Math.max(hw, r.hw); });
+    var line = lw + gap + hw;
+    if (marks) { probe.font = '500 ' + Z + 'px "DM Sans", sans-serif'; line = 0; rows.forEach(function (r) { r.lead = small(r) ? probe.measureText(r[0]).width / Z * .74 + .4 : lw + gap; line = Math.max(line, r.lead + r.hw); }); probe.font = fontCss('DM Sans', Z); }
     if (head) { probe.font = fontCss('Bricolage Grotesque', Z); hh = 1.75; }
-    var inner = Math.max(lw + gap + hw, head ? probe.measureText(head).width / Z * 1.3 : 0);
+    var inner = Math.max(line, head ? probe.measureText(head).width / Z * 1.3 : 0);
     var UW = inner + P * 2, UH = hh + rows.length * RH + P * 2 - (marks ? .4 : .2);
     return {
       w: UW * s, h: UH * s,
@@ -209,9 +227,9 @@
         if (head) { g.font = fontCss('Bricolage Grotesque', 1.3 * e); g.fillText(head, P * e, (P + .7) * e); }
         rows.forEach(function (r, n) {
           var y = (P + hh + RH * n + .62) * e;
-          if (marks) { drawLogo(g, r[2], P * e, y - lw * e / 2 - .04 * e, lw * e, light(on || S.cup) ? '#000' : '#fff'); }
+          if (!small(r)) { drawLogo(g, r[2], P * e, y - lw * e / 2 - .04 * e, lw * e, light(on || S.cup) ? '#000' : '#fff'); }
           else { g.font = '500 ' + .74 * e + 'px "DM Sans", sans-serif'; g.fillText(r[0], P * e, y + .06 * e); }
-          g.font = fontCss('DM Sans', e); g.fillText(r[1], (P + lw + gap) * e, y);
+          g.font = fontCss('DM Sans', e); g.fillText(r[1], (P + (marks ? r.lead : lw + gap)) * e, y);
         });
         g.globalAlpha = 1;
       }
@@ -450,7 +468,7 @@
   }
   function ink() { return light(S.cup) ? '#2B1814' : '#FFF1DC'; }
   function addText() { useFont('Bricolage Grotesque'); add({ t: 'text', text: '', font: 'Bricolage Grotesque', color: ink(), align: 'center', s: .13 }, [[.25, .8], [.25, .5], [.25, .2], [.75, .8], [.75, .5], [.75, .2]]); }
-  function addQr() { add({ t: 'qr', link: '', label: 'Scan for our menu', color: '#161413', s: .42 }, [[.75, .5], [.5, .5], [0, .5], [.25, .5]]); }
+  function addQr() { add({ t: 'qr', kind: 'menu', link: '', label: 'Scan for our menu', color: '#161413', s: .42 }, [[.75, .5], [.5, .5], [0, .5], [.25, .5]]); }
   function addSocial() { add({ t: 'social', head: 'Follow us', ig: '', tt: '', fb: '', web: '', show: 'logos', style: 'outline', color: ink(), bgc: '#E2412A', s: .046 }, [[.5, .5], [.75, .5], [.75, .82], [0, .5], [.25, .82]]); }
   function addFile(file, swap) {
     var err = $('addError'), ext = (file.name.split('.').pop() || '').toLowerCase(); err.hidden = true;
@@ -518,14 +536,26 @@
       kids.push(group('Line up', segs('Line up', [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']], i.align, function (v) { i.align = v; ask(); })));
     }
     if (i.t === 'qr') {
-      kids.push(group('Where should it go?', input(i, 'link', 'yourcafe.co.uk/menu'), 'Your menu, website, loyalty card or Instagram link.'));
+      var o = opens(i), link = input(i, 'link', o[2]), help = el('span', { class: 'hint', text: o[4] });
+      var test = el('a', { class: 'btn btn-ghost qr-test', target: '_blank', rel: 'noopener', text: 'Open the link to test it' });
+      var showTest = function () { var ok = qrOk(i); test.hidden = !ok; if (ok) { test.href = qrLink(i); } };
+      link.addEventListener('input', showTest); showTest();
+      kids.push(group('What should it open?', el('div', { class: 'picks', role: 'group', 'aria-label': 'What should it open?' }, OPENS.map(function (k) {
+        return el('button', { type: 'button', 'aria-pressed': k === o ? 'true' : 'false', text: k[1], onclick: function () {
+          if (!i.label.trim() || OPENS.some(function (x) { return x[3] === i.label; })) { i.label = k[3]; }
+          if (i.kind !== k[0] && (i.kind === 'ig' || k[0] === 'ig')) { i.link = ''; }
+          i.kind = k[0]; commit(); renderPanel(true); ask();
+        } });
+      }))));
+      var lf = group(i.kind === 'ig' ? 'Instagram name' : 'Link', link); lf.insertBefore(help, link); kids.push(lf);
+      kids.push(el('div', { class: 'field' }, [test, el('span', { class: 'hint', style: 'margin:10px 0 0', text: 'The link is printed on your cups, so it can’t be changed later. Use one you’ll keep.' })]));
       kids.push(group('Words under it', input(i, 'label', 'Scan for our menu')));
       kids.push(group('Colour', colours('QR colour', INKS.filter(function (c) { return !light(c[1]) && c[0] !== 'Orange'; }), i.color, function (c) { i.color = light(c) ? '#161413' : c; ask(); }), 'Dark colours scan best.'));
     }
     if (i.t === 'social') {
       kids.push(group('Heading', input(i, 'head', 'Follow us')));
       kids.push(el('div', { class: 'row-2' }, NETS.map(function (n) { return group(n[1], input(i, n[0], n[2])); })));
-      kids.push(group('Show as', segs('Show as', [['logos', 'Logos'], ['words', 'Words']], i.show === 'words' ? 'words' : 'logos', function (v) { i.show = v; setSize(i, i.s); keepOn(i); syncSliders(i); ask(); }), 'Logos are black or white, whichever stands out on your cup.'));
+      kids.push(group('Show as', segs('Show as', [['logos', 'Logos'], ['words', 'Words']], i.show === 'words' ? 'words' : 'logos', function (v) { i.show = v; setSize(i, i.s); keepOn(i); syncSliders(i); ask(); }), 'Logos are black or white, whichever stands out. TikTok is always written as a word, because of its logo rules.'));
       var bgField = group('Box colour', colours('Box colour', CUPS.slice(0, 8).concat(CUPS.slice(9)), i.bgc, function (c) { i.bgc = c; ask(); })); bgField.hidden = i.style !== 'filled';
       kids.push(group('Box', segs('Box', [['outline', 'Outline'], ['filled', 'Filled'], ['plain', 'None']], i.style, function (v) { i.style = v; bgField.hidden = v !== 'filled'; setSize(i, i.s); keepOn(i); syncSliders(i); ask(); })));
       kids.push(group('Text colour', colours('Text colour', INKS, i.color, function (c) { i.color = c; ask(); })), bgField);
@@ -558,7 +588,7 @@
     S.items.forEach(function (i) {
       var L = layout(i), half = L.w * d.H / d.C / 2, n = nameOf(i);
       if (i.t === 'text' && !i.text.trim()) { out.push([1, 'Your text is empty. Type something, or remove it.', i]); }
-      if (i.t === 'qr' && !linkOk(i.link)) { out.push([1, i.link.trim() ? 'That QR code link doesn’t look right. Please check it.' : 'Your QR code needs a link.', i]); }
+      if (i.t === 'qr' && !qrOk(i)) { out.push([1, i.link.trim() ? 'That QR code link doesn’t look right. Please check it.' : 'Your QR code needs a link.', i]); }
       if (i.t === 'social' && !socialRows(i).length) { out.push([1, 'Add at least one social account, or remove the box.', i]); }
       if (i.t === 'image' && images[i.img]) { var rec = images[i.img], dpi = rec.px * (picture(rec, i.bg).width / rec.full) / (L.w * d.H / 25.4); if (dpi < 150) { out.push([0, n + ' may print blurry at this size. Make it smaller, or use a bigger file.', i]); } }
       if ((i.t === 'text' || i.t === 'social') && contrast(i.color, i.t === 'social' && i.style === 'filled' ? i.bgc : S.cup) < 1.8) { out.push([0, n + ' may be hard to read in that colour. Try a lighter or darker one.', i]); }
@@ -616,7 +646,7 @@
       var base = ' (' + mm(i) + 'mm wide, ' + side(i.u) + (i.r ? ', turned ' + i.r + '°' : '') + ')';
       if (i.t === 'image') { return 'Image: ' + nameOf(i) + (i.bg !== 'keep' && images[i.img].flat ? ', background removed' : '') + base; }
       if (i.t === 'text') { return 'Text: “' + i.text.trim().replace(/\n/g, ' / ') + '”, ' + i.font + ', ' + i.color + base; }
-      if (i.t === 'qr') { return 'QR code: ' + cleanLink(i.link) + (i.label ? ', “' + i.label + '”' : '') + base; }
+      if (i.t === 'qr') { return 'QR code: ' + qrLink(i) + (i.label ? ', “' + i.label + '”' : '') + base; }
       return 'Socials: ' + (i.head ? '“' + i.head + '” ' : '') + socialRows(i).map(function (r) { return r[0] + ' ' + r[1]; }).join(', ') + ' (shown as ' + (i.show === 'words' ? 'words' : 'logos') + '), ' + i.color + base;
     })).join('\n');
   }
