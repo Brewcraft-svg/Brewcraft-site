@@ -18,9 +18,10 @@
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 <script src="prices.js?v=5" defer></script>
-<script src="checkout.js?v=6" defer></script>
+<script src="design-store.js?v=1" defer></script>
+<script src="checkout.js?v=7" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -30,6 +31,7 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
     <nav id="site-nav" class="site-nav" aria-label="Main">
       <a href="shop.html" aria-current="page">Shop</a>
+      <a href="design.html">Design a cup</a>
       <a href="faq.html">FAQ</a>
       <a href="contact.html">Contact</a>
     </nav>
@@ -54,8 +56,13 @@
       </section>
 
       <section class="panel" id="logoPanel">
-        <h2>Your logo</h2>
-        <div class="field">
+        <h2 id="logoTitle">Your logo</h2>
+        <div class="design-card" id="designCard" hidden>
+          <img id="designPic" alt="Your cup, front and back">
+          <p><strong>Your design is attached.</strong> We’ll check it and email you a proof to approve before we print. <a href="design.html">Change it</a></p>
+        </div>
+        <p class="notice notice-error" id="designLost" hidden>We couldn’t find your saved design in this browser. <a href="design.html">Go back to the designer</a>, or upload your logo here instead.</p>
+        <div class="field" id="logoField">
           <span class="label" id="logoLabel">Upload your logo</span>
           <div class="upload" id="upload">
             <input type="file" id="logo" name="logo" accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.ai,.eps" required aria-labelledby="logoLabel" aria-describedby="logoHint" data-desc="logoHint">
@@ -114,6 +121,7 @@
       <a class="footer-logo" href="index.html"><img src="brand/logo-dark-background.svg" width="216" height="58" alt="Brewcraft"></a>
       <nav class="footer-links" aria-label="Footer">
         <a href="shop.html">Shop</a>
+        <a href="design.html">Design a cup</a>
         <a href="faq.html">FAQ</a>
         <a href="contact.html">Contact</a>
         <a href="privacy.html">Privacy and cookies</a>

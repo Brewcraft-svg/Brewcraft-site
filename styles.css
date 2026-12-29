@@ -49,9 +49,11 @@ p { margin: 0 0 1em; }
 .btn-primary:hover { background: var(--orange-deep); color: #fff; }
 .btn-dark { background: var(--espresso); color: var(--cream); }
 .btn-dark:hover { background: #000; color: var(--cream); }
-.btn-ghost { border-color: var(--espresso); }
+.btn-ghost { border-color: var(--espresso); background: none; color: var(--espresso); }
 .btn-ghost:hover { background: var(--espresso); color: var(--cream); }
 .btn-block { width: 100%; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.try { margin: 0 0 28px; background: var(--cream); border-radius: var(--r); padding: 14px 16px; }
 .btn[disabled] { opacity: .6; cursor: default; }
 
 /* Header */
@@ -155,7 +157,7 @@ th, td { text-align: left; padding: 14px 12px 14px 0; border-bottom: 2px solid v
 .thumbs img { border-radius: 11px; aspect-ratio: 1/1; object-fit: cover; width: 100%; }
 .product-media figcaption { font-size: .9rem; color: var(--muted); margin-top: 12px; }
 .product-info h1 { font-size: clamp(2.4rem, 4.2vw, 3.4rem); }
-.lede { color: var(--muted); font-size: 1.15rem; margin: 14px 0 32px; }
+.lede { color: var(--muted); font-size: 1.15rem; margin: 14px 0 24px; }
 fieldset { border: 0; padding: 0; margin: 0 0 28px; min-width: 0; }
 legend { font-weight: 700; margin-bottom: 10px; padding: 0; }
 .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -207,6 +209,8 @@ input[type=text]:focus, input[type=email]:focus, select:focus, textarea:focus { 
 .field-error { color: var(--danger); font-size: .95rem; margin: 6px 0 0; font-weight: 500; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .hp { position: absolute; left: -9999px; }
+.design-card { background: var(--cream); border-radius: var(--r-lg); overflow: hidden; }
+.design-card img { width: 100%; } .design-card p { margin: 0; padding: 16px 20px 18px; }
 .upload { position: relative; display: flex; gap: 16px; align-items: center; border: 2px dashed var(--line-strong); border-radius: var(--r); padding: 20px; }
 .upload:hover, .upload.has-file { border-color: var(--espresso); background: var(--cream); }
 .upload:focus-within { outline: 3px solid var(--espresso); outline-offset: 2px; }

@@ -1,6 +1,7 @@
 /* Brewcraft — checkout
    1,000 cups  -> details (+ logo for new designs) -> Stripe payment link
    3,000+      -> priced, sent to us as an order request (invoice follows)
+   Designs made in the cup designer (?design=1) are picked up from this device and sent instead of a logo.
    Each order goes to a Google Apps Script, which emails us the details with the logo attached.
    It is tried three times. If all fail, the details go through Formspree and the customer is asked to email their logo. */
 (function () {
@@ -60,10 +61,10 @@
   function setup() {
     field('size').value = size; field('qty').value = qty; field('type').value = type; field('lids').value = lids ? 'yes' : 'no';
 
-    $('#sumImg').src = 'images/cup-' + size + (lids ? '-lid' : '') + '.webp';
+    if (!design) { $('#sumImg').src = 'images/cup-' + size + (lids ? '-lid' : '') + '.webp'; }
     setText('#sumItem', size + ' double-wall cups × ' + qtyText);
     setText('#sumType', first ? 'New design' : 'Reorder');
-    $('#sumChange').href = productUrl;
+    $('#sumChange').href = design ? 'design.html' : productUrl;
     setText('#sumItemPrice', BC.money(base));
     $('#sumLidsRow').hidden = !lids;
     setText('#sumLids', 'Matching lids × ' + qtyText);
@@ -85,10 +86,30 @@
       : 'No payment today. We’ll confirm your order and email an invoice within 24 hours.');
 
     logoPanel.hidden = !first;
-    logoInput.disabled = !first;
+    logoInput.disabled = !first || !!design;
     $('#palletField').hidden = !pallet;
     field('pallet_delivery').disabled = !pallet;
     setText('#notesHint', first ? 'QR code links, brand colours or anything else we should know.' : 'Anything we should change or know about this reorder.');
+  }
+
+  // ---------- A design made in the cup designer ----------
+  var design = null, designUrl = null;
+  function loadDesign() {
+    if (!first || q.get('design') !== '1' || !window.BCStore) { return; }
+    BCStore.get('order').then(function (d) {
+      if (!d || !d.files || d.size !== size) { throw new Error('none'); }
+      design = d;
+      designUrl = URL.createObjectURL(d.files[0].blob);
+      $('#designPic').src = designUrl;
+      $('#sumImg').removeAttribute('src');
+      $('#sumImg').src = designUrl;
+      $('#sumImg').style.objectPosition = '3% 50%';
+      $('#designCard').hidden = false;
+      $('#logoField').hidden = true;
+      logoInput.disabled = true;
+      setText('#logoTitle', 'Your design');
+      $('#sumChange').href = 'design.html?size=' + size + '&qty=' + qty + (lids ? '&lids=1' : '');
+    }).catch(function () { $('#designLost').hidden = false; });
   }
 
   // ---------- Logo upload UI ----------
@@ -194,7 +215,7 @@
       var fr = new FileReader();
       fr.onload = function () { resolve({ name: file.name, type: file.type, data: String(fr.result).split(',')[1] || '' }); };
       fr.onerror = reject;
-      fr.readAsDataURL(file);
+      fr.readAsDataURL(file.blob || file);
     });
   }
   // Resolves true only when the order email, with the logo, has actually been sent
@@ -209,15 +230,17 @@
     });
   }
   function sendOnce(data, file) {
-    return withTimeout((file ? readFile(file) : Promise.resolve(null)).then(function (f) {
-      data.file = f;
+    return withTimeout((design ? Promise.all(design.files.map(readFile)) : file ? readFile(file) : Promise.resolve(null)).then(function (f) {
+      if (design) { data.files = f; data.design = design.text; } else { data.file = f; }
       return fetch(ORDER_URL, {
         method: 'POST',
         credentials: 'omit',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // keeps it a simple cross-site request
         body: JSON.stringify(data)
       });
-    }).then(function (res) { return res.json(); }).then(function (o) { return o.ok === true; }), 45000);
+    }).then(function (res) { return res.json(); }).then(function (o) {
+      return o.ok === true && (!design || o.repeat === true || o.files === design.files.length);
+    }), design ? 90000 : 45000);
   }
   function stripeUrl(ref, email) {
     var link = BC.STRIPE[S.size + '-' + S.type + (S.lids ? '-lids' : '')];
@@ -247,7 +270,8 @@
     var email = field('email').value.trim();
     if (logoLate) { goToPayment(orderRef, email); return; }
     var ref = orderRef = orderRef || makeRef();
-    var file = first ? logoInput.files[0] : null;
+    var file = first && !design ? logoInput.files[0] : null;
+    var art = design ? 'design' : 'logo';
     var desc = size + ' × ' + qtyText + ' (' + (first ? 'new design' : 'reorder') + ')' + (lids ? ' + matching lids' : '');
     var totalText = BC.money(total) + (mode === 'pay' ? ' (sent to Stripe to pay — check payment arrived)' : ' (invoice to follow)');
     var order = {
@@ -263,13 +287,13 @@
       newDesign: first
     };
 
-    setBusy(true, file ? 'Uploading your logo…' : 'Sending your order…');
+    setBusy(true, design ? 'Sending your design…' : file ? 'Uploading your logo…' : 'Sending your order…');
 
     postOrder(order, file).then(function (sent) {
       if (sent) { finish(false); return null; }
       // Backup: send the details without the logo
       return postFormspree({
-        _subject: 'Brewcraft order ' + ref + ' — ' + desc + (file ? ' — LOGO MISSING' : ''),
+        _subject: 'Brewcraft order ' + ref + ' — ' + desc + (file || design ? ' — ' + art.toUpperCase() + ' MISSING' : ''),
         order_ref: ref,
         order: desc,
         total: totalText,
@@ -279,9 +303,10 @@
         delivery_address: order.address,
         pallet_delivery: order.pallet,
         notes: order.notes,
-        logo_file: file ? file.name + ' — DID NOT UPLOAD. The customer has been asked to email it.' : 'Not needed (reorder)'
+        design: design ? design.text : '',
+        logo_file: design ? 'DESIGN DID NOT UPLOAD. The customer has been asked to email a picture of it.' : file ? file.name + ' — DID NOT UPLOAD. The customer has been asked to email it.' : 'Not needed (reorder)'
       }).then(function (ok) {
-        if (ok) { finish(!!file); return; }
+        if (ok) { finish(!!file || !!design); return; }
         setBusy(false);
         showFormError('Sorry, we couldn’t send your order just now. Nothing has been charged. Please try again, or email hello@brewcraft.uk.');
       });
@@ -292,7 +317,7 @@
       if (!missingLogo) { orderRef = null; goToPayment(ref, email); return; }
       setBusy(false);
       logoLate = true;
-      showFormError('We’ve got your order, but your logo didn’t upload. Please email it to hello@brewcraft.uk with the reference ' + ref + '. You can still pay now.');
+      showFormError('We’ve got your order, but your ' + art + ' didn’t upload. Please email it to hello@brewcraft.uk with the reference ' + ref + '. You can still pay now.');
     }
   }
 
@@ -302,7 +327,7 @@
     setText('#doneRef', ref);
     setText('#doneTitle', 'Thanks, we’ve got your order');
     setText('#doneText', 'We’ll confirm the details and email you an invoice within 24 hours. Nothing has been charged.' +
-      (missingLogo ? ' Your logo didn’t upload, so please email it to hello@brewcraft.uk with this reference.' : ''));
+      (missingLogo ? ' Your ' + (design ? 'design' : 'logo') + ' didn’t upload, so please email it to hello@brewcraft.uk with this reference.' : ''));
     done.hidden = false;
     done.focus();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -323,4 +348,5 @@
   }
 
   setup();
+  loadDesign();
 })();

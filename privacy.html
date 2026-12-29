@@ -18,7 +18,7 @@
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,6 +28,7 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr">Menu</span><span class="bars" aria-hidden="true"></span></button>
     <nav id="site-nav" class="site-nav" aria-label="Main">
       <a href="shop.html">Shop</a>
+      <a href="design.html">Design a cup</a>
       <a href="faq.html">FAQ</a>
       <a href="contact.html">Contact</a>
     </nav>
@@ -47,7 +48,7 @@
 <ul>
   <li>Your name, business name, email address and phone number</li>
   <li>Your delivery address</li>
-  <li>Order details, and the brand description, colours, notes and logo files you send us</li>
+  <li>Order details, and the brand description, colours, notes, logo files and cup designs you send us</li>
   <li>Payment details, which are entered on Stripe’s secure page — we never see or store your card number</li>
 </ul>
 
@@ -71,7 +72,7 @@
 <ul>
   <li><strong>Our cup supplier</strong> (Elpack Packaging), who receives your order specification, artwork and delivery address</li>
   <li><strong>Stripe</strong>, our payment processor</li>
-  <li><strong>Google</strong>, whose email service delivers your order form, including any logo file you upload, to our inbox</li>
+  <li><strong>Google</strong>, whose email service delivers your order form, including any logo file or cup design you send us, to our inbox</li>
   <li><strong>Formspree</strong>, which passes on contact form messages, and order details if our main order system is unavailable</li>
   <li><strong>Cloudflare</strong>, which provides our domain, security and content delivery and therefore handles visitors’ IP addresses. It also counts visits to our site (see <a href="#cookies">section 8</a>)</li>
 </ul>
@@ -104,6 +105,7 @@
     <tr><td>__stripe_mid, __stripe_sid</td><td>Stripe</td><td>Fraud prevention when you pay on Stripe’s checkout page.</td><td>1 year / 30 minutes</td></tr>
     <tr><td>Security cookies (such as __cf_bm)</td><td>Cloudflare</td><td>May be set to protect the site from automated traffic.</td><td>Short-lived</td></tr>
     <tr><td>bc-no-stats</td><td>Brewcraft</td><td>Remembers that you’ve asked us not to count your visits. Only saved if you use the switch above.</td><td>Until you switch it back or clear your browser data</td></tr>
+    <tr><td>brewcraft</td><td>Brewcraft</td><td>Keeps the cup you’re designing, and the images on it, on your own device so you can come back to it. We only receive it if you place an order or send us your design.</td><td>Until you clear your browser data</td></tr>
   </tbody>
 </table></div>
 <p>Because these are strictly necessary, UK GDPR and PECR don’t require your consent for them.</p>
@@ -121,6 +123,7 @@
       <a class="footer-logo" href="index.html"><img src="brand/logo-dark-background.svg" width="216" height="58" alt="Brewcraft"></a>
       <nav class="footer-links" aria-label="Footer">
         <a href="shop.html">Shop</a>
+        <a href="design.html">Design a cup</a>
         <a href="faq.html">FAQ</a>
         <a href="contact.html">Contact</a>
         <a href="privacy.html">Privacy and cookies</a>
