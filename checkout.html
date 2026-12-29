@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="styles.css?v=8">
 <script src="prices.js?v=5" defer></script>
 <script src="design-store.js?v=1" defer></script>
-<script src="checkout.js?v=7" defer></script>
+<script src="checkout.js?v=8" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -72,6 +72,11 @@
         </div>
       </section>
 
+
+      <section class="panel" id="lastPanel" hidden>
+        <h2>Your last order</h2>
+        <div class="field"><label for="last_order">Last order number <span class="opt">(if you have it)</span></label><span class="hint" id="last-h">It starts with BC-. If you can’t find it, leave this blank and we’ll look you up by your café name and email.</span><input type="text" id="last_order" name="last_order" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="BC-ABC234" disabled aria-describedby="last-h" data-desc="last-h"></div>
+      </section>
 
       <section class="panel">
         <h2>Anything else?</h2>

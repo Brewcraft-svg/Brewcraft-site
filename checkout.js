@@ -87,6 +87,8 @@
 
     logoPanel.hidden = !first;
     logoInput.disabled = !first || !!design;
+    $('#lastPanel').hidden = first;
+    field('last_order').disabled = first;
     $('#palletField').hidden = !pallet;
     field('pallet_delivery').disabled = !pallet;
     setText('#notesHint', first ? 'QR code links, brand colours or anything else we should know.' : 'Anything we should change or know about this reorder.');
@@ -169,8 +171,22 @@
     var d = el.getAttribute('data-desc');
     if (d) { el.setAttribute('aria-describedby', d); } else { el.removeAttribute('aria-describedby'); }
   }
+  // Tidies "bc abc234" or "abc234" to BC-ABC234. Returns '' when blank, null when it can't be an order number.
+  function orderNumber(v) {
+    v = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!v) { return ''; }
+    if (v.length === 8 && v.slice(0, 2) === 'BC') { v = v.slice(2); }
+    return v.length === 6 ? 'BC-' + v : null;
+  }
   function validate() {
     var firstBad = null;
+    var last = field('last_order');
+    clearError(last);
+    if (!first) {
+      var tidy = orderNumber(last.value);
+      if (tidy === null) { showError(last, 'Order numbers look like BC-ABC234. Check it, or leave this blank.'); firstBad = last; }
+      else { last.value = tidy; }
+    }
     form.querySelectorAll('input[required], select[required], textarea[required]').forEach(function (el) {
       if (el.disabled) { return; }
       clearError(el);
@@ -178,7 +194,7 @@
       if (el.type === 'file') { msg = fileProblem(el.files && el.files[0]); }
       else if (!el.value.trim()) { msg = 'Please fill this in.'; }
       else if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())) { msg = 'Please enter a valid email address.'; }
-      if (msg) { showError(el, msg); if (!firstBad) { firstBad = el; } }
+      if (msg) { showError(el, msg); if (!firstBad || firstBad === last) { firstBad = el; } }
     });
     if (firstBad) {
       firstBad.focus({ preventScroll: true });
@@ -284,7 +300,8 @@
       address: field('address').value.trim(),
       pallet: pallet ? field('pallet_delivery').value : 'Not needed',
       notes: field('notes').value.trim(),
-      newDesign: first
+      newDesign: first,
+      lastOrder: first ? '' : field('last_order').value.trim()
     };
 
     setBusy(true, design ? 'Sending your design…' : file ? 'Uploading your logo…' : 'Sending your order…');
@@ -303,6 +320,7 @@
         delivery_address: order.address,
         pallet_delivery: order.pallet,
         notes: order.notes,
+        last_order: first ? 'Not needed (new design)' : order.lastOrder || 'Not given. Check this one first.',
         design: design ? design.text : '',
         logo_file: design ? 'DESIGN DID NOT UPLOAD. The customer has been asked to email a picture of it.' : file ? file.name + ' — DID NOT UPLOAD. The customer has been asked to email it.' : 'Not needed (reorder)'
       }).then(function (ok) {
@@ -347,6 +365,8 @@
     new IntersectionObserver(function (entries) { mobileBar.hidden = entries[0].isIntersecting; }, { threshold: 0.15 }).observe(summary);
   }
 
+  // Reorder links we send to customers: checkout.html?size=8oz&qty=1000&type=repeat&last=BC-ABC234
+  if (!first && q.get('last')) { field('last_order').value = orderNumber(q.get('last')) || ''; }
   setup();
   loadDesign();
 })();
