@@ -4,10 +4,10 @@
 (function () {
   'use strict';
 
-  // Approximate cup shapes in millimetres. "print" is the printed outer wall.
+  // Approximate cup shapes in millimetres. The printed wall runs from yBase up to yTop, just under the brim.
   var DIMS = {
-    '8oz':  { h: 92,  rTop: 40, rBase: 28, yTop: 84,  yBase: 9 },
-    '12oz': { h: 111, rTop: 45, rBase: 30, yTop: 102, yBase: 10 }
+    '8oz':  { h: 92,  rTop: 40, rBase: 28, yTop: 90.6,  yBase: 9 },
+    '12oz': { h: 111, rTop: 45, rBase: 30, yTop: 109.6, yBase: 10 }
   };
   Object.keys(DIMS).forEach(function (k) {
     var d = DIMS[k];
@@ -38,7 +38,7 @@
     '  float s=length(q-dir*dim.y*t)-r; float w=mix(1.5,17.,t); float cs=(1.-smoothstep(-w,w,s))*mix(.24,.05,t);' +
     '  float al=clamp(max(c,cs)+min(c,cs)*.5,0.,.62); o=vec4(vec3(.24,.11,.05)*al,al); return; }' +
     ' float df=dot(n,L)*.5+.5; float sh=mix(.66,1.0,smoothstep(.1,.80,df)); vec3 c;' +
-    ' if(M==0){ c=texture(art,T).rgb; sh*=mix(.80,1.,smoothstep(0.,.055,T.y)); sh*=mix(.95,1.,smoothstep(1.,.93,T.y));' +
+    ' if(M==0){ c=texture(art,T).rgb; sh*=mix(.74,1.,smoothstep(.0,.05,T.y)); sh*=mix(.95,1.,smoothstep(1.,.93,T.y));' +
     '  float j=min(T.x,1.-T.x); sh*=1.-.10*(1.-smoothstep(.0006,.0018,j)); }' +
     ' else if(M==1){ c=vec3(.985,.97,.945); sh=mix(sh,1.,.25); float g=dim.w-P.y; if(P.y<dim.w) sh*=mix(.72,1.,smoothstep(0.,4.5,g)); }' +
     ' else if(M==2){ c=vec3(.965,.915,.86); float a2=dot(n,normalize(vec3(-.5,0.,.6))); sh=mix(.80,1.,smoothstep(-.6,1.,a2))*mix(.86,1.,smoothstep(dim.y*.94,dim.y*1.05,P.y)); df=.9; }' +
