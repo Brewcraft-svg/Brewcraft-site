@@ -104,7 +104,7 @@
   .d-head { padding: 24px 0 18px; } .d-head p { font-size: 1.05rem; margin-top: 8px; }
   .designer { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-bottom: 64px; }
   .d-left { top: 0; z-index: 40; background: #fff; margin: 0 -20px; padding-bottom: 8px; }
-  .d-page .site-header { position: static; }
+  .d-page .site-header { position: relative; }   /* not static: the phone menu opens from here */
   .stage { height: 46vh; height: 46svh; min-height: 300px; border-radius: 0; }
   #over { border-radius: 0; }
   .d-under { margin: 8px 20px 0; font-size: .9rem; } #saved { display: none; }

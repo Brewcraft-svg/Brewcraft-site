@@ -101,14 +101,15 @@
     init();
 
     var d, me, last = null, E = .285, TAN = .19, cam = { y: 0, D: 0 };
-    function fit(w, h) {
+    function fit(w, h, small) {            // small = a short, phone-sized view: leave room for the buttons above and below
       var asp = w / h;
-      cam.y = d.h * (h < 460 ? .555 : .52);
-      cam.D = Math.max(d.h * .5 * (h < 460 ? 1.5 : 1.42) / TAN, (d.rTop + 2) * 1.36 / (TAN * asp)) + d.rTop * .4;
+      cam.y = d.h * (small ? .53 : .52);
+      cam.D = Math.max(d.h * .5 * (small ? 1.55 : 1.42) / TAN, (d.rTop + 2) * 1.36 / (TAN * asp)) + d.rTop * .4;
       return asp;
     }
-    function draw(w, h) {
-      var asp = fit(w, h);
+    function isSmall() { return canvas.clientHeight < 460; }       // always judged by the size on screen, so the cup, taps and boxes agree
+    function draw(w, h, small) {
+      var asp = fit(w, h, small);
       gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(U.yaw, me.yaw); gl.uniform4f(U.cam, cam.y, cam.D, E, 0); gl.uniform4f(U.lens, TAN, asp, 20, 4000);
       gl.uniform4f(U.dim, d.rBase, d.h * .95, d.rTop, d.yBase); gl.uniform3f(U.eye, 0, cam.y + cam.D * Math.sin(E), cam.D * Math.cos(E));
@@ -119,10 +120,10 @@
       setSize: function (size) { d = DIMS[size]; var g = build(d); count = g.length / 7; gl.bufferData(gl.ARRAY_BUFFER, g, gl.STATIC_DRAW); },
       setArt: function (c) { last = c; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); },
       resize: function (w, h) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } },
-      render: function () { draw(canvas.width, canvas.height); },
+      render: function () { draw(canvas.width, canvas.height, isSmall()); },
       // (u, y) on the print -> position in CSS pixels
       project: function (u, y) {
-        var w = canvas.clientWidth, h = canvas.clientHeight, asp = fit(w, h);
+        var w = canvas.clientWidth, h = canvas.clientHeight, asp = fit(w, h, isSmall());
         var f = (u - .25) * 2 * Math.PI + me.yaw, R = d.r1 + (d.r0 - d.r1) * y, Y = d.yTop - d.H * y;
         var x = R * Math.sin(f), zz = R * Math.cos(f), cy = cam.y + cam.D * Math.sin(E), cz = cam.D * Math.cos(E);
         var dy = Y - cy, dz = zz - cz, z = -dy * Math.sin(E) - dz * Math.cos(E), yu = dy * Math.cos(E) - dz * Math.sin(E);
@@ -131,7 +132,7 @@
       },
       // position in CSS pixels -> (u, y) on the print. With loose=true it finds the nearest edge instead of missing.
       pick: function (px, py, loose) {
-        var w = canvas.clientWidth, h = canvas.clientHeight, asp = fit(w, h);
+        var w = canvas.clientWidth, h = canvas.clientHeight, asp = fit(w, h, isSmall());
         var nx = (px / w * 2 - 1) * TAN * asp, nyy = (1 - py / h * 2) * TAN, S = Math.sin(E), C = Math.cos(E);
         var ox = 0, oy = cam.y + cam.D * S, oz = cam.D * C;
         var dx = nx, dy = nyy * C - S, dz = -nyy * S - C;
@@ -148,7 +149,7 @@
       picture: function (w, h, yaw) {
         var keep = [canvas.width, canvas.height, me.yaw], c = document.createElement('canvas');
         canvas.width = c.width = w; canvas.height = c.height = h; me.yaw = yaw;
-        draw(w, h); c.getContext('2d').drawImage(canvas, 0, 0);
+        draw(w, h, false); c.getContext('2d').drawImage(canvas, 0, 0);
         canvas.width = keep[0]; canvas.height = keep[1]; me.yaw = keep[2]; me.render();
         return c;
       }
