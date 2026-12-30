@@ -114,3 +114,6 @@
   .d-sec, .item-panel { scroll-margin-top: calc(46svh + 40px); }
 }
 @media (max-width: 760px) { .quick svg { display: none; } .quick button { padding: 0 13px; } .item-panel .row-2 { grid-template-columns: 1fr 1fr; gap: 12px; } .item-panel { padding: 18px; } }
+
+.designer { padding-bottom: 0; }
+.d-fine { max-width: 76ch; margin: 36px 0 0; padding-bottom: 64px; color: var(--muted); font-size: .88rem; line-height: 1.55; }

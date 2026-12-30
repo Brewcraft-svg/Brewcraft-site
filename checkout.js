@@ -79,6 +79,7 @@
 
     var notes = [pallet ? 'UK pallet delivery included' : 'UK delivery included', 'You approve a proof before we print'];
     notes.push(first ? 'Artwork and print setup included' : 'Printed from your existing artwork');
+    if (first) { notes.push('Designs that cover the whole cup may cost more. We’ll confirm the price before we print, and you can cancel for a full refund if you’re not happy with it'); }
     $('#sumNotes').innerHTML = notes.map(function (n) { return '<li>' + n + '</li>'; }).join('');
 
     var label = mode === 'pay' ? 'Continue to payment' : 'Send order';
