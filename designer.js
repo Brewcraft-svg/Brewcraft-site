@@ -19,7 +19,7 @@
   var stage = $('stage'), cupCanvas = $('cup'), over = $('over'), octx = over.getContext('2d'), panel = $('itemPanel');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var S = { size: '8oz', cup: '#FFF1DC', items: [] };
+  var S = { size: '8oz', cup: '#FFF1DC', lid: '', items: [] };
   var images = {};                 // id -> { name, type, blob, src (canvas), svg, flat (background colour or null), made {} }
   var sel = null, view = 'cup', nextId = 1;
   var art = document.createElement('canvas');
@@ -626,15 +626,18 @@
 
   // =====================================================================  Cup size, colour and price
   var cupColours = colours('Cup colour', CUPS, S.cup, function (c) { S.cup = c; ask(); }); $('cupColours').appendChild(cupColours);
-  function syncCup() { cupColours.mark(S.cup); document.querySelectorAll('[name=dsize]').forEach(function (r) { r.checked = r.value === S.size; }); if (cup3d) { cup3d.setSize(S.size); } price(); }
+  function syncCup() { cupColours.mark(S.cup); document.querySelectorAll('[name=dsize]').forEach(function (r) { r.checked = r.value === S.size; }); if (cup3d) { cup3d.setSize(S.size); cup3d.lid = S.lid || ''; } $('lids').checked = !!S.lid; $('dLidPick').hidden = !S.lid; document.querySelectorAll('[name=dlid]').forEach(function (r) { r.checked = r.value === (S.lid || 'white'); }); price(); }
   document.querySelectorAll('[name=dsize]').forEach(function (r) { r.addEventListener('change', function () { S.size = r.value; S.items.forEach(function (i) { setSize(i, i.s); keepOn(i); }); syncCup(); renderPanel(); commit(); ask(); }); });
   function price() {
-    var q = +$('qty').value, lids = $('lids').checked, p = BC.priceFor(S.size, q, 'first'), l = BC.LIDS_PER_1000[S.size] * q / 1000;
+    var q = +$('qty').value, lids = !!S.lid, p = BC.priceFor(S.size, q, 'first'), l = BC.LIDS_PER_1000[S.size] * q / 1000;
     [].forEach.call($('qty').options, function (o) { o.textContent = (+o.value).toLocaleString('en-GB') + ' cups, ' + BC.money(BC.priceFor(S.size, +o.value, 'first')); });
     $('lidText').textContent = '+ ' + BC.money(l); $('dTotal').textContent = BC.money(p + (lids ? l : 0));
     $('dNote').textContent = 'New design price. Delivery and your proof are included.' + (BC.modeFor(q) === 'pay' ? '' : ' Nothing to pay now, we’ll email an invoice.');
   }
-  $('qty').onchange = $('lids').onchange = price;
+  $('qty').onchange = price;
+  function setLid(v) { S.lid = v; syncCup(); commit(); ask(false); }
+  $('lids').onchange = function () { setLid($('lids').checked ? 'white' : ''); };
+  document.querySelectorAll('[name=dlid]').forEach(function (r) { r.addEventListener('change', function () { setLid(r.value); }); });
 
   // =====================================================================  Saving on this device
   var saveT = 0;
@@ -658,13 +661,17 @@
     var W = 1800, H = 1050, c = canvasOf(W, H), g = c.getContext('2d'), bg = g.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#FFE9CF'); bg.addColorStop(1, '#FFD9BE'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     paint(art, 2048);
-    if (cup3d) { cup3d.setArt(art); g.drawImage(cup3d.picture(1000, H, 0), -40, 0); g.drawImage(cup3d.picture(1000, H, -Math.PI), 840, 0); }
+    if (cup3d) { cup3d.setArt(art); var soft = function (c) {      // fade each picture's side edges so the shadows don't end in a hard line
+        var k = c.getContext('2d'), f = k.createLinearGradient(0, 0, 1000, 0); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(.08, '#000'); f.addColorStop(.86, '#000'); f.addColorStop(1, 'rgba(0,0,0,0)');
+        k.globalCompositeOperation = 'destination-in'; k.fillStyle = f; k.fillRect(0, 0, 1000, H); return c;
+      };
+      g.drawImage(soft(cup3d.picture(1000, H, 0)), -40, 0); g.drawImage(soft(cup3d.picture(1000, H, -Math.PI)), 840, 0); }
     else { g.drawImage(art, 60, 240, W - 120, (W - 120) * art.height / art.width); }
     return c;
   }
   function details() {
     var d = dims(), side = function (u) { var n = Math.round(wrap(u - .25) * 360); return n === 0 ? 'centre of the front' : n === 180 ? 'centre of the back' : n + '° round from the front'; };
-    return ['Cup: ' + S.size + ', colour ' + S.cup].concat(S.items.map(function (i) {
+    return ['Cup: ' + S.size + ', colour ' + S.cup + ', ' + (S.lid ? S.lid + ' lid' : 'no lids')].concat(S.items.map(function (i) {
       var base = ' (' + mm(i) + 'mm wide, ' + side(i.u) + (i.r ? ', turned ' + i.r + '°' : '') + ')';
       if (i.t === 'image') { return 'Image: ' + nameOf(i) + (i.bg !== 'keep' && images[i.img].flat ? ', background removed' : '') + base; }
       if (i.t === 'text') { return 'Text: “' + i.text.trim().replace(/\n/g, ' / ') + '”, ' + i.font + ', ' + i.color + base; }
@@ -695,7 +702,7 @@
     if (!ready()) { return; }
     var b = $('orderBtn'); busy(b, true, 'Getting your design ready…');
     pack().then(function (p) { return BCStore.set('order', p); }).then(function () {
-      location.href = 'checkout.html?size=' + S.size + '&qty=' + $('qty').value + '&type=first' + ($('lids').checked ? '&lids=1' : '') + '&design=1';
+      location.href = 'checkout.html?size=' + S.size + '&qty=' + $('qty').value + '&type=first' + (S.lid ? '&lids=1&lidcolour=' + S.lid : '') + '&design=1';
     }).catch(function () { busy(b, false); $('dError').textContent = 'Your browser wouldn’t let us save the design for checkout. Try a normal window instead of a private one, or send it to us below.'; $('dError').hidden = false; openSend(); });
   };
   $('picBtn').onclick = function () { cache = {}; toBlob(sheet(), 'image/jpeg', .92).then(function (b) { var a = el('a', { href: URL.createObjectURL(b), download: 'My Brewcraft cup.jpg' }); document.body.appendChild(a); a.click(); a.remove(); ask(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); }); };
@@ -728,7 +735,7 @@
   function start() {
     if (['8oz', '12oz'].indexOf(q.get('size')) !== -1 && !S.items.length) { S.size = q.get('size'); }
     if (q.get('qty') && [].some.call($('qty').options, function (o) { return o.value === q.get('qty'); })) { $('qty').value = q.get('qty'); }
-    if (q.get('lids') === '1') { $('lids').checked = true; }
+    if (q.get('lids') === '1') { S.lid = q.get('lidcolour') === 'black' ? 'black' : 'white'; }
     syncCup(); past = [snap()]; after(); setView('cup'); renderPanel(); resize(); ask();
     if ('ResizeObserver' in window) { new ResizeObserver(resize).observe(stage); } else { window.addEventListener('resize', resize); }
     document.documentElement.classList.add('d-ready');

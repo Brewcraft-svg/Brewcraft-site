@@ -22,7 +22,9 @@
   function render() {
     var qty = parseInt(form.elements['qty'].value, 10);
     var type = form.elements['type'].value;
-    var lids = form.elements['lids'].checked;
+    var lids = form.elements['lids'].checked, colour = form.elements['lidcolour'].value;
+    document.getElementById('lidPick').hidden = !lids;
+    [].forEach.call(form.elements['lidcolour'], function (r) { r.disabled = !lids; });
     var pay = BC.modeFor(qty) === 'pay';
     var base = BC.priceFor(size, qty, type);
     var lidsCost = BC.LIDS_PER_1000[size] * (qty / 1000);
@@ -34,7 +36,7 @@
     });
     set('lidsPrice', '+ ' + BC.money(lidsCost));
     set('buyTotal', BC.money(base + (lids ? lidsCost : 0)));
-    set('buyFor', qty.toLocaleString('en-GB') + ' cups' + (lids ? ' with lids' : ''));
+    set('buyFor', qty.toLocaleString('en-GB') + ' cups' + (lids ? ' with ' + colour + ' lids' : ''));
     set('buyNote', (type === 'first' ? 'Includes artwork, a proof to approve and UK delivery.' : 'Same artwork as last time. UK delivery included.') +
       (pay ? '' : ' Nothing to pay now, we’ll email an invoice.'));
   }
@@ -46,20 +48,24 @@
     thumbs.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
   }
   thumbs.forEach(function (b) { b.addEventListener('click', function () { show(b); }); });
-  function lidPhoto() { show(document.querySelector('.thumbs [data-lid="' + (form.elements['lids'].checked ? '1' : '0') + '"]')); }
+  function lidPhoto() { show(document.querySelector('.thumbs [data-lid="' + (form.elements['lids'].checked ? form.elements['lidcolour'].value : '0') + '"]')); }
 
   form.addEventListener('change', function (e) {
     render();
-    if (e.target.name === 'lids') { lidPhoto(); }
+    if (e.target.name === 'lids' || e.target.name === 'lidcolour') { lidPhoto(); }
   });
 
-  // ---------- Pre-select from the link (?qty=3000&type=repeat&lids=1)
+  // ---------- Pre-select from the link (?qty=3000&type=repeat&lids=1&lidcolour=black)
   var q = new URLSearchParams(window.location.search);
   [['qty', QTYS.map(String)], ['type', ['first', 'repeat']]].forEach(function (p) {
     var v = q.get(p[0]);
     if (v && p[1].indexOf(v) !== -1) { form.elements[p[0]].value = v; }
   });
-  if (q.get('lids') === '1') { form.elements['lids'].checked = true; lidPhoto(); }
+  if (q.get('lids') === '1') {
+    form.elements['lids'].checked = true;
+    if (q.get('lidcolour') === 'black') { form.elements['lidcolour'].value = 'black'; }
+    lidPhoto();
+  }
 
   render();
 })();

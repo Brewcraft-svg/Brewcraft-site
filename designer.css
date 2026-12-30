@@ -92,6 +92,7 @@
 .checks li { background: var(--cream); border-radius: 12px; padding: 11px 14px; margin-top: 8px; }
 .checks .stop { background: #FCE3DC; color: var(--danger); }
 .checks .stop .link { color: var(--danger); }
+.d-sec .lid-pick { margin: 16px 0 0; } .d-sec .lid-pick .opts { margin: 0; }
 .d-sec .buy-total { margin: 22px 0 6px; }
 .d-sec .buy-note { margin: 0 0 18px; }
 .d-more { display: flex; justify-content: center; margin-top: 14px; }

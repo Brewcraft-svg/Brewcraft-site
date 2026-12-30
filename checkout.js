@@ -34,6 +34,8 @@
   var qty = parseInt(q.get('qty'), 10);
   var type = q.get('type') || 'first';
   var lids = q.get('lids') === '1';
+  var lidColour = q.get('lidcolour') === 'black' ? 'black' : 'white';
+  var lidsQuery = lids ? '&lids=1&lidcolour=' + lidColour : '';
   if (['8oz', '12oz'].indexOf(size) === -1 || [1000, 3000, 5000, 10000].indexOf(qty) === -1 || ['first', 'repeat'].indexOf(type) === -1) {
     window.location.replace('shop.html');
     return;
@@ -46,7 +48,7 @@
   var total = base + lidsCost;
   var pallet = qty >= 3000;
   var qtyText = qty.toLocaleString('en-GB');
-  var productUrl = size + '-cups.html?qty=' + qty + '&type=' + type + (lids ? '&lids=1' : '');
+  var productUrl = size + '-cups.html?qty=' + qty + '&type=' + type + lidsQuery;
 
   function makeRef() {
     var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = 'BC-', i;
@@ -59,15 +61,15 @@
 
   // ---------- Page content ----------
   function setup() {
-    field('size').value = size; field('qty').value = qty; field('type').value = type; field('lids').value = lids ? 'yes' : 'no';
+    field('size').value = size; field('qty').value = qty; field('type').value = type; field('lids').value = lids ? lidColour : 'no';
 
-    if (!design) { $('#sumImg').src = 'images/cup-' + size + (lids ? '-lid' : '') + '.webp'; }
+    if (!design) { $('#sumImg').src = 'images/cup-' + size + (lids ? '-lid' + (lidColour === 'black' ? '-black' : '') : '') + '.webp'; }
     setText('#sumItem', size + ' double-wall cups × ' + qtyText);
     setText('#sumType', first ? 'New design' : 'Reorder');
     $('#sumChange').href = design ? 'design.html' : productUrl;
     setText('#sumItemPrice', BC.money(base));
     $('#sumLidsRow').hidden = !lids;
-    setText('#sumLids', 'Matching lids × ' + qtyText);
+    setText('#sumLids', (lidColour === 'black' ? 'Black' : 'White') + ' lids × ' + qtyText);
     setText('#sumLidsPrice', BC.money(lidsCost));
     setText('#sumTotalLabel', mode === 'pay' ? 'Total due today' : 'Order total');
     setText('#sumTotal', BC.money(total));
@@ -111,7 +113,7 @@
       $('#logoField').hidden = true;
       logoInput.disabled = true;
       setText('#logoTitle', 'Your design');
-      $('#sumChange').href = 'design.html?size=' + size + '&qty=' + qty + (lids ? '&lids=1' : '');
+      $('#sumChange').href = 'design.html?size=' + size + '&qty=' + qty + lidsQuery;
     }).catch(function () { $('#designLost').hidden = false; });
   }
 
@@ -290,7 +292,7 @@
     var ref = orderRef = orderRef || makeRef();
     var file = first && !design ? logoInput.files[0] : null;
     var art = design ? 'design' : 'logo';
-    var desc = size + ' × ' + qtyText + ' (' + (first ? 'new design' : 'reorder') + ')' + (lids ? ' + matching lids' : '');
+    var desc = size + ' × ' + qtyText + ' (' + (first ? 'new design' : 'reorder') + ')' + (lids ? ' + ' + lidColour + ' lids' : '');
     var totalText = BC.money(total) + (mode === 'pay' ? ' (sent to Stripe to pay — check payment arrived)' : ' (invoice to follow)');
     var confirmed = first ? 'Artwork rights: customer ticked the box to confirm permission and accept responsibility.' : '';
     var order = {

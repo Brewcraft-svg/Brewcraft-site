@@ -30,7 +30,7 @@
     ' gl_Position=vec4(d.x/(lens.x*lens.y),yu/lens.x,(lens.w+lens.z)/(lens.w-lens.z)*z-2.*lens.w*lens.z/(lens.w-lens.z),z); }';
 
   var FS = '#version 300 es\nprecision highp float;' +
-    'in vec3 N; in vec3 P; in vec2 T; flat in int M; uniform sampler2D art; uniform vec4 dim; uniform vec3 eye; out vec4 o;' +
+    'in vec3 N; in vec3 P; in vec2 T; flat in int M; uniform sampler2D art; uniform vec4 dim; uniform vec3 eye; uniform vec3 lid; out vec4 o;' +
     'void main(){ vec3 n=normalize(N); vec3 L=normalize(vec3(-.55,.5,.8)); vec3 V=normalize(eye-P);' +
     ' if(M==4){ vec2 q=P.xz; float d=length(q);' +                                           // ground shadow
     '  float c=.5*exp(-max(d-dim.x*.93,0.)*.30)+.13*exp(-max(d-dim.x,0.)*.055);' +
@@ -42,9 +42,12 @@
     '  float j=min(T.x,1.-T.x); sh*=1.-.10*(1.-smoothstep(.0006,.0018,j)); }' +
     ' else if(M==1){ c=vec3(.985,.97,.945); sh=mix(sh,1.,.25); float g=dim.w-P.y; if(P.y<dim.w) sh*=mix(.72,1.,smoothstep(0.,4.5,g)); }' +
     ' else if(M==2){ c=vec3(.965,.915,.86); float a2=dot(n,normalize(vec3(-.5,0.,.6))); sh=mix(.80,1.,smoothstep(-.6,1.,a2))*mix(.86,1.,smoothstep(dim.y*.94,dim.y*1.05,P.y)); df=.9; }' +
+    ' else if(M==5){ c=lid; sh=mix(.62,1.,smoothstep(.12,.85,df)); if(n.y>.9) sh=mix(sh,1.,.35);' +          // lid, with its sip hole and vent
+    '  float a=(T.x-.25)*6.2831853; vec2 q=vec2(sin(a),cos(a))*T.y; if(n.y>.8&&P.y>dim.y){' +
+    '   float e=length((q-vec2(0.,dim.z-13.5))/vec2(4.6,1.7)), v=length(q-vec2(0.,-dim.z*.35)); c=mix(c,vec3(.07,.05,.04),max(1.-smoothstep(.85,1.1,e),1.-smoothstep(.8,1.2,v))); } }' +
     ' else { float d=length(P.xz)/dim.z; vec3 mi=vec3(.80,.60,.43), br=vec3(.38,.20,.12);' +
     '  c=mix(mi,br,smoothstep(.45,1.0,d)); sh=.98-.22*smoothstep(-.2,1.,-P.x/dim.z*.6-P.z/dim.z*-.3); }' +
-    ' vec3 h=normalize(L+V); float sp=pow(max(dot(n,h),0.),26.)*(M==1?.08:.02); if(M>=2) sp=0.;' +
+    ' vec3 h=normalize(L+V); float sp=pow(max(dot(n,h),0.),26.)*(M==1?.08:.02); if(M==2||M==3) sp=0.; if(M==5) sp=pow(max(dot(n,h),0.),18.)*.16;' +
     ' o=vec4(min(c*sh*mix(vec3(1.),vec3(1.,.965,.93),1.-smoothstep(.3,.9,df))+sp,1.),1.); }';
 
   var SEG = 128;
@@ -72,7 +75,22 @@
     lathe(o, [[d.rTop - .8, d.h, 0, -nr, -ny], [rl, lv, 0, -nr, -ny]], 2);
     lathe(o, [[rl, lv, 0, 0, 1], [0, lv, 0, 0, 1]], 3);
     lathe(o, [[0, 0, 0, 0, 1], [d.rTop * 7, 0, 0, 0, 1]], 4);
-    return new Float32Array(o);
+    var base = o.length / 7;
+    // Lid: same shape as our product photos. Drawn only when a lid is chosen.
+    var r = d.rTop, h = d.h, pts = [[r + 1, h - 7.5, 0], [r + 3.4, h - 7.5, .7], [r + 3.6, h - 2, 1.2], [r + 2.4, h + .4, .8], [r + 2.4, h + 2.6, .9], [r - .6, h + 3.8, 1.2], [r - 3.4, h + 15.5, 2.2], [r - 7, h + 15.5, 1.6], [r - 8.8, h + 11.8, 1.6], [0, h + 11.2, 0]], line = [];
+    pts.forEach(function (p, k) {
+      if (!p[2]) { line.push([p[0], p[1]]); return; }
+      var A = pts[k - 1], C = pts[k + 1], ua = Math.hypot(A[0] - p[0], A[1] - p[1]), uc = Math.hypot(C[0] - p[0], C[1] - p[1]), t0 = Math.min(p[2], ua * .49, uc * .49);
+      var s0 = [p[0] + (A[0] - p[0]) / ua * t0, p[1] + (A[1] - p[1]) / ua * t0], s1 = [p[0] + (C[0] - p[0]) / uc * t0, p[1] + (C[1] - p[1]) / uc * t0];
+      for (var j = 0; j <= 6; j++) { var t = j / 6; line.push([s0[0] * (1 - t) * (1 - t) + 2 * p[0] * t * (1 - t) + s1[0] * t * t, s0[1] * (1 - t) * (1 - t) + 2 * p[1] * t * (1 - t) + s1[1] * t * t]); }
+    });
+    for (i = 0; i < line.length - 1; i++) {        // one flat-lit strip per step, smoothed across the rounded corners
+      var P0 = line[i], P1 = line[i + 1], nn = function (k) { var a1 = line[Math.max(0, k - 1)], b1 = line[Math.min(line.length - 1, k + 1)], x = b1[1] - a1[1], y = a1[0] - b1[0], m = Math.hypot(x, y) || 1; return [x / m, y / m]; };
+      var long = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]) > 2, f0 = [P1[1] - P0[1], P0[0] - P1[0]], fm = Math.hypot(f0[0], f0[1]) || 1; f0 = [f0[0] / fm, f0[1] / fm];
+      var n0 = long ? f0 : nn(i), n1 = long ? f0 : nn(i + 1);
+      lathe(o, [[P0[0], P0[1], P0[0], n0[0], n0[1]], [P1[0], P1[1], P1[0], n1[0], n1[1]]], 5);
+    }
+    return { data: new Float32Array(o), base: base };
   }
 
   window.CupDims = DIMS;
@@ -80,13 +98,13 @@
     var gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
     if (!gl) { return null; }
     function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { throw new Error(gl.getShaderInfoLog(s)); } return s; }
-    var pr, U = {}, buf, count = 0, tex, aniso;
+    var pr, U = {}, buf, count = 0, base = 0, tex, aniso;
     function init() {
       pr = gl.createProgram();
       gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { throw new Error(gl.getProgramInfoLog(pr)); }
       gl.useProgram(pr);
-      ['yaw', 'cam', 'lens', 'dim', 'eye', 'art'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+      ['yaw', 'cam', 'lens', 'dim', 'eye', 'art', 'lid'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
       buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0);
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
@@ -103,8 +121,8 @@
     var d, me, last = null, E = .285, TAN = .19, cam = { y: 0, D: 0 };
     function fit(w, h, small) {            // small = a short, phone-sized view: leave room for the buttons above and below
       var asp = w / h;
-      cam.y = d.h * (small ? .53 : .52);
-      cam.D = Math.max(d.h * .5 * (small ? 1.55 : 1.42) / TAN, (d.rTop + 2) * 1.36 / (TAN * asp)) + d.rTop * .4;
+      cam.y = d.h * (small ? .53 : .52) + (me.lid ? 6 : 0);
+      cam.D = Math.max(d.h * .5 * (small ? 1.55 : 1.42) * (me.lid ? 1.09 : 1) / TAN, (d.rTop + 2) * 1.36 / (TAN * asp)) + d.rTop * .4;
       return asp;
     }
     function isSmall() { return canvas.clientHeight < 460; }       // always judged by the size on screen, so the cup, taps and boxes agree
@@ -113,11 +131,13 @@
       gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(U.yaw, me.yaw); gl.uniform4f(U.cam, cam.y, cam.D, E, 0); gl.uniform4f(U.lens, TAN, asp, 20, 4000);
       gl.uniform4f(U.dim, d.rBase, d.h * .95, d.rTop, d.yBase); gl.uniform3f(U.eye, 0, cam.y + cam.D * Math.sin(E), cam.D * Math.cos(E));
-      gl.drawArrays(gl.TRIANGLES, 0, count);
+      if (me.lid === 'black') { gl.uniform3f(U.lid, .135, .12, .115); } else { gl.uniform3f(U.lid, .985, .972, .95); }
+      gl.drawArrays(gl.TRIANGLES, 0, me.lid ? count : base);
     }
     me = {
       yaw: 0,
-      setSize: function (size) { d = DIMS[size]; var g = build(d); count = g.length / 7; gl.bufferData(gl.ARRAY_BUFFER, g, gl.STATIC_DRAW); },
+      lid: '',                               // '', 'white' or 'black'
+      setSize: function (size) { d = DIMS[size]; var g = build(d); count = g.data.length / 7; base = g.base; gl.bufferData(gl.ARRAY_BUFFER, g.data, gl.STATIC_DRAW); },
       setArt: function (c) { last = c; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); },
       resize: function (w, h) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } },
       render: function () { draw(canvas.width, canvas.height, isSmall()); },

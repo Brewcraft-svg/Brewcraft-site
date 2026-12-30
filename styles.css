@@ -152,7 +152,7 @@ th, td { text-align: left; padding: 14px 12px 14px 0; border-bottom: 2px solid v
 .product-media { position: sticky; top: 108px; margin: 0; }
 .product-main { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: var(--r-lg); background: var(--cream-2); }
 .thumbs { display: flex; gap: 12px; margin-top: 14px; }
-.thumbs button { padding: 0; border: 3px solid transparent; border-radius: 16px; background: none; cursor: pointer; width: 88px; }
+.thumbs button { padding: 0; border: 3px solid transparent; border-radius: 16px; background: none; cursor: pointer; flex: 0 1 88px; min-width: 0; }
 .thumbs button[aria-pressed="true"] { border-color: var(--espresso); }
 .thumbs img { border-radius: 11px; aspect-ratio: 1/1; object-fit: cover; width: 100%; }
 .product-media figcaption { font-size: .9rem; color: var(--muted); margin-top: 12px; }
@@ -170,6 +170,9 @@ legend { font-weight: 700; margin-bottom: 10px; padding: 0; }
 .opt-btn:hover > span { border-color: var(--line-strong); }
 .opt-btn input:checked + span { border-color: var(--espresso); background: var(--cream); }
 .opt-btn input:focus-visible + span { outline: 3px solid var(--espresso); outline-offset: 2px; }
+.dot { display: inline-block; width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(43, 24, 20, .3); vertical-align: -4px; margin-right: 10px; }
+.lid-pick { margin: 18px 0 26px; }
+.lid-pick[hidden] { display: none; }
 .check { display: flex; gap: 14px; align-items: center; border: 2px solid var(--line); border-radius: var(--r); padding: 14px 16px; cursor: pointer; }
 .check:hover { border-color: var(--line-strong); }
 .check input { width: 22px; height: 22px; accent-color: var(--orange); flex: none; margin: 0; }

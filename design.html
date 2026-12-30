@@ -18,13 +18,13 @@
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=9">
-<link rel="stylesheet" href="designer.css?v=7">
+<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="designer.css?v=8">
 <script src="prices.js?v=5" defer></script>
 <script src="qrcode.js?v=1" defer></script>
 <script src="design-store.js?v=1" defer></script>
-<script src="cup3d.js?v=3" defer></script>
-<script src="designer.js?v=7" defer></script>
+<script src="cup3d.js?v=4" defer></script>
+<script src="designer.js?v=8" defer></script>
 </head>
 <body class="d-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -92,7 +92,11 @@
       <section class="d-sec">
         <h2>Order this design</h2>
         <div class="field"><label for="qty">How many?</label><select id="qty"><option value="1000">1,000 cups</option><option value="3000">3,000 cups</option><option value="5000">5,000 cups</option><option value="10000">10,000 cups</option></select></div>
-        <label class="check"><input type="checkbox" id="lids"><span><strong>Add matching white lids</strong></span><b id="lidText"></b></label>
+        <label class="check"><input type="checkbox" id="lids"><span><strong>Add matching lids</strong></span><b id="lidText"></b></label>
+        <fieldset class="lid-pick" id="dLidPick" hidden>
+          <legend>Lid colour</legend>
+          <div class="opts"><label class="opt-btn"><input type="radio" name="dlid" value="white" checked><span><strong><i class="dot" style="background:#fff"></i>White</strong></span></label><label class="opt-btn"><input type="radio" name="dlid" value="black"><span><strong><i class="dot" style="background:#1F1B1A"></i>Black</strong></span></label></div>
+        </fieldset>
         <div class="buy-total" aria-live="polite"><span>Total</span><strong id="dTotal"></strong></div>
         <p class="buy-note" id="dNote"></p>
         <p class="form-error" id="dError" role="alert" hidden></p>
