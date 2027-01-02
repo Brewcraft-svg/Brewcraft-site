@@ -37,7 +37,7 @@
     set('lidsPrice', '+ ' + BC.money(lidsCost));
     set('buyTotal', BC.money(base + (lids ? lidsCost : 0)));
     set('buyFor', qty.toLocaleString('en-GB') + ' cups' + (lids ? ' with ' + colour + ' lids' : ''));
-    set('buyNote', (type === 'first' ? 'Includes artwork, a proof to approve and UK delivery.' : 'Same artwork as last time. UK delivery included.') +
+    set('buyNote', (type === 'first' ? 'Includes artwork, a proof to approve and UK delivery.' : 'Same size and design as last time. UK delivery included.') +
       (pay ? '' : ' Nothing to pay now, we’ll email an invoice.'));
   }
 

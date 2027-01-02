@@ -49,6 +49,7 @@
   var pallet = qty >= 3000;
   var qtyText = qty.toLocaleString('en-GB');
   var productUrl = size + '-cups.html?qty=' + qty + '&type=' + type + lidsQuery;
+  var newDesignUrl = 'checkout.html?size=' + size + '&qty=' + qty + '&type=first' + lidsQuery;
 
   function makeRef() {
     var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = 'BC-', i;
@@ -92,6 +93,7 @@
     logoInput.disabled = !first || !!design;
     field('rights').disabled = !first;      // reorders reuse artwork that was confirmed the first time
     $('#lastPanel').hidden = first;
+    if (!first) { $('#sameSize').innerHTML = 'The reorder price is for a design we’ve already printed for you on ' + size + ' cups. First time having it on this size? <a href="' + newDesignUrl + '">Order it as a new design</a>.'; }
     field('last_order').disabled = first;
     $('#palletField').hidden = !pallet;
     field('pallet_delivery').disabled = !pallet;
